@@ -1,5 +1,3 @@
-
-
 Manages custom dynamic registries required for the modular spell field system. Initializes registry keys, registers suppliers for custom registries, and caches dispatch codecs for polymorphic serialization and deserialization.
 
 ## Registry Keys & Suppliers
