@@ -1,5 +1,3 @@
-# EnchantmentEffectComponentRegistry
-
 The `EnchantmentEffectComponentRegistry` maps internal component definitions to JSON keys for datapack implementation. It initializes and registers `MapCodec` instances for server-side execution and `DataComponentType` instances for item-bound data into Minecraft's `BuiltInRegistries`. Dynamic `LevelBasedValue` keys are extracted automatically and forwarded to the `DataTransformerRegistry` during initialization.
 
 ## Server-Side Entity Effects
