@@ -1,6 +1,6 @@
-## [Home](home)
+# [Home](home)
 
-## [Developer Documentation](developer-documentation)
+# [Developer Documentation](developer-documentation)
 
 ### [Config](config)
   * [General](general)
