@@ -1,2 +1,2 @@
-### [API Reference](api-reference)
-  * [Enchantment](enchantment-api-reference)
+# [API Reference](api-reference)
+  * ##[Enchantment](enchantment-api-reference)
