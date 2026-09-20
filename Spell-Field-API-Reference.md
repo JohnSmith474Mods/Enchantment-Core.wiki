@@ -5,13 +5,38 @@ The following JSON schemas define the Spell Field API. All scalar values utilize
 ### `spell_field`
 Defines the root evaluation pipeline for nested spatial effects.
 
-| Property | Type                                                  | Required | Default | Description |
-| :--- |:------------------------------------------------------| :--- | :--- | :--- |
-| `volumes` | `List<`[`SpellFieldVolume`](#spellfieldvolume)`>`     | Yes | - | Array of spatial volumes defining the geometric bounds. |
+| Key              | Type                                                  | Required | Default | Description |
+|:-----------------|:------------------------------------------------------| :--- | :--- | :--- |
+| `volumes`        | `List<`[`SpellFieldVolume`](#spellfieldvolume)`>`     | Yes | - | Array of spatial volumes defining the geometric bounds. |
 | `entity_effects` | `List<`[`SpellFieldEntityEffect`](#entity-effects)`>` | No | `[]` | Array of effects executed against entities within the active volumes. |
-| `block_effects` | `List<`[`SpellFieldBlockEffect`](#block-effects)`>`   | No | `[]` | Array of effects executed against blocks within the active volumes. |
+| `block_effects`  | `List<`[`SpellFieldBlockEffect`](#block-effects)`>`   | No | `[]` | Array of effects executed against blocks within the active volumes. |
 | `volume_effects` | `List<`[`SpellFieldVolumeEffect`](#volume-effects)`>` | No | `[]` | Array of effects executed globally per evaluated volume. |
 | `visual_effects` | `List<`[`SpellFieldVisualEffect`](#visual-effects)`>` | No | `[]` | Array of visual and particle effects rendered across the volume. |
+
+Codec:
+```java
+public static final MapCodec<SpellFieldComponent> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+        SpellFieldVolume.CODEC.listOf().fieldOf(VOLUMES).forGetter(SpellFieldComponent::volumes),
+        EnchantmentCoreRegistries.getSpellFieldEntityEffectCodec().listOf().optionalFieldOf(ENTITY_EFFECTS, List.of()).forGetter(SpellFieldComponent::entityEffects),
+        EnchantmentCoreRegistries.getSpellFieldBlockEffectCodec().listOf().optionalFieldOf(BLOCK_EFFECTS, List.of()).forGetter(SpellFieldComponent::blockEffects),
+        EnchantmentCoreRegistries.getSpellFieldVolumeEffectCodec().listOf().optionalFieldOf(VOLUME_EFFECTS, List.of()).forGetter(SpellFieldComponent::volumeEffects),
+        EnchantmentCoreRegistries.getSpellFieldVisualEffectCodec().listOf().optionalFieldOf(VISUAL_EFFECTS, List.of()).forGetter(SpellFieldComponent::visualEffects)
+).apply(instance, SpellFieldComponent::new));
+```
+
+Template:
+```json
+{
+  "effect": {
+    "type": "enchantment_core:spell_field",
+    "volumes": [],
+    "entity_effects": [],
+    "block_effects": [],
+    "volume_effects": [],
+    "visual_effects": []
+  }
+}
+```
 
 ### `SpellFieldVolume`
 Defines an individual spatial boundary and its topology rules.
@@ -21,6 +46,26 @@ Defines an individual spatial boundary and its topology rules.
 | `shape` | [`SpellFieldShape`](#spell-field-shapes) | No | - | Geometric shape defining the hard volume bounds. |
 | `offset` | [`SpatialVector`](#spatialvector) | No | `(0,0,0)` | Offset vector shifting the volume epicenter relative to the caster. |
 | `topology` | [`FieldTopology`](#fieldtopology) | No | - | Mathematical topology defining multiplier falloffs and active boundaries. |
+
+Codec:
+```java
+public static final Codec<SpellFieldVolume> CODEC = RecordCodecBuilder.create(instance -> instance.group(
+        EnchantmentCoreRegistries.getSpellFieldShapeCodec().optionalFieldOf(SHAPE).forGetter(SpellFieldVolume::shape),
+        SpatialVector.CODEC.optionalFieldOf(OFFSET).forGetter(SpellFieldVolume::offset),
+        FieldTopology.CODEC.optionalFieldOf(TOPOLOGY).forGetter(SpellFieldVolume::topology)
+).apply(instance, SpellFieldVolume::new));
+```
+
+Template:
+```json
+{
+  "volumes": [{
+    "shape": {},
+    "offset": {},
+    "topology": {}
+  }]
+}
+```
 
 ### `FieldTopology`
 Calculates field strength multipliers based on distance metrics from the origin.
