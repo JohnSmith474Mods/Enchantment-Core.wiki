@@ -1,14 +1,17 @@
-
 ### [Home](home)
 
 ### [Player's Handbook](player's-handbook)
+  * [Resource Packs](resource-packs)
+  * [Config](config)
+    * [General](general)
+    * [Enchantment](enchantment)
+    * [Client](client)
 
 ### [Developer Documentation](developer-documentation)
-
-### [Config](config)
-  * [General](general)
-  * [Debug](debug)
-  * [Client](client)
+  * [Config](config)
+    * [Debug](debug)
+    * [Orphanage](Orphanage)
+  * [DataGen Guide](datagen-guide)
 
 ### [API Reference](api-reference)
   * [Configurable Enchantments](configurable-enchantments)
