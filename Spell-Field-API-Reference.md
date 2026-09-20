@@ -91,7 +91,7 @@ Defines spatial alignment vectors and corresponding impulse calculation vectors 
 
 | Value | Description |
 | :--- | :--- |
-| `vertical` | Aligns with the absolute global Y-axis. |
+| `vertical` | Aligns with the entity's local vertical orientation (up vector) |
 | `longitudinal` | Aligns with the entity's direct line of sight (forward vector). |
 | `lateral` | Aligns with the entity's horizontal lateral plane (right vector). |
 | `radial` | Aligns with the vector extending outward from the evaluation epicenter toward the target. |
