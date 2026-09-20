@@ -1,3 +1,3 @@
 ### [API Reference](api-reference)
   * [Configurable Enchantments](configurable-enchantments)
-  * [Level Based Value](level-based-value)
+  * [Level Based Values](level-based-values)
