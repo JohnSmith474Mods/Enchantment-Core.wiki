@@ -102,11 +102,11 @@ Defines spatial alignment vectors and corresponding impulse calculation vectors 
 ### `RotationDirection`
 Defines the rotational path behavior for orbital motion mechanics.
 
-| Value | Description |
-| :--- | :--- |
-| `clockwise` | Forces a strictly clockwise trajectory. |
-| `counter_clockwise` | Forces a strictly counter-clockwise trajectory. |
-| `any` | Allows dynamic assignment of rotation direction (e.g., varying by entity ID parity). |
+| Value | Description                                      |
+| :--- |:-------------------------------------------------|
+| `clockwise` | Forces a strictly clockwise trajectory.          |
+| `counter_clockwise` | Forces a strictly counter-clockwise trajectory.  |
+| `any` | Allows dynamic assignment of rotation direction. |
 
 ---
 
