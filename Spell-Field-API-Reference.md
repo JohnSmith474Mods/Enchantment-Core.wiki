@@ -1,3 +1,5 @@
+# Spell Field API Reference
+
 The following JSON schemas define the Spell Field API. All scalar values utilize `LevelBasedValue` unless otherwise specified.
 
 ## Core Component Schema
@@ -5,11 +7,11 @@ The following JSON schemas define the Spell Field API. All scalar values utilize
 ### `spell_field`
 Defines the root evaluation pipeline for nested spatial effects.
 
-| Property | Type | Required | Default | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `volumes` | `List<`[`SpellFieldVolume`](#spellfieldvolume)`>` | Yes | - | Array of spatial volumes defining the geometric bounds. |
+| Property | Type                                                  | Required | Default | Description |
+| :--- |:------------------------------------------------------| :--- | :--- | :--- |
+| `volumes` | `List<`[`SpellFieldVolume`](#spellfieldvolume)`>`     | Yes | - | Array of spatial volumes defining the geometric bounds. |
 | `entity_effects` | `List<`[`SpellFieldEntityEffect`](#entity-effects)`>` | No | `[]` | Array of effects executed against entities within the active volumes. |
-| `block_effects` | `List<`[`SpellFieldBlockEffect`](#block-effects)`>` | No | `[]` | Array of effects executed against blocks within the active volumes. |
+| `block_effects` | `List<`[`SpellFieldBlockEffect`](#block-effects)`>`   | No | `[]` | Array of effects executed against blocks within the active volumes. |
 | `volume_effects` | `List<`[`SpellFieldVolumeEffect`](#volume-effects)`>` | No | `[]` | Array of effects executed globally per evaluated volume. |
 | `visual_effects` | `List<`[`SpellFieldVisualEffect`](#visual-effects)`>` | No | `[]` | Array of visual and particle effects rendered across the volume. |
 
@@ -151,14 +153,14 @@ Destroys the targeted block.
 | Property | Type | Required | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `drop_resources` | `Boolean` | No | `true` | Determines whether the broken block drops its item entity equivalent. |
-| `evaluator` | `TopologyEvaluator` | No | `PROBABILISTIC` | Validates execution against topological probability scalars. |
+| `evaluator` | [`TopologyEvaluator`](#topologyevaluator) | No | `PROBABILISTIC` | Validates execution against topological probability scalars. |
 
 ### `ignite_block`
 Spawns a fire block at the target location.
 
 | Property | Type | Required | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `evaluator` | `TopologyEvaluator` | No | `PROBABILISTIC` | Validates execution against topological probability scalars. |
+| `evaluator` | [`TopologyEvaluator`](#topologyevaluator) | No | `PROBABILISTIC` | Validates execution against topological probability scalars. |
 
 ### `place_block`
 Places a block permanently.
@@ -167,7 +169,7 @@ Places a block permanently.
 | :--- | :--- | :--- | :--- | :--- |
 | `block` | `Block` | Yes | - | The registry identifier of the block to place. |
 | `require_air` | `Boolean` | No | `true` | Prevents placement if the target block state cannot be replaced. |
-| `evaluator` | `TopologyEvaluator` | No | `PROBABILISTIC` | Validates execution against topological probability scalars. |
+| `evaluator` | [`TopologyEvaluator`](#topologyevaluator) | No | `PROBABILISTIC` | Validates execution against topological probability scalars. |
 
 ### `place_temporary_block`
 Places a block that degrades back to its original state.
@@ -179,7 +181,7 @@ Places a block that degrades back to its original state.
 | `decay_duration` | `LevelBasedValue` | No | `20.0` | Duration in ticks over which the block decays. |
 | `require_air` | `Boolean` | No | `true` | Prevents placement if the target block state cannot be replaced. |
 | `restore_previous`| `Boolean` | No | `true` | Restores the exact prior block state upon expiry instead of air. |
-| `evaluator` | `TopologyEvaluator` | No | `PROBABILISTIC` | Validates execution against topological probability scalars. |
+| `evaluator` | [`TopologyEvaluator`](#topologyevaluator) | No | `PROBABILISTIC` | Validates execution against topological probability scalars. |
 
 ### `temporary_transmute_block`
 Converts specific blocks temporarily.
@@ -190,7 +192,7 @@ Converts specific blocks temporarily.
 | `replacement_block`| `Block` | Yes | - | The registry identifier of the transmuted state. |
 | `lifetime` | `LevelBasedValue` | No | `20.0` | Duration in ticks the transmuted block remains stable. |
 | `decay_duration` | `LevelBasedValue` | No | `20.0` | Duration in ticks over which the block reverts to its original state. |
-| `evaluator` | `TopologyEvaluator` | No | `PROBABILISTIC` | Validates execution against topological probability scalars. |
+| `evaluator` | [`TopologyEvaluator`](#topologyevaluator) | No | `PROBABILISTIC` | Validates execution against topological probability scalars. |
 
 ### `transmute_block`
 Converts specific blocks permanently.
@@ -199,7 +201,7 @@ Converts specific blocks permanently.
 | :--- | :--- | :--- | :--- | :--- |
 | `target_blocks` | `HolderSet<Block>` | No | - | Restricts the effect to specific block identifiers or tags. |
 | `replacement_block`| `Block` | Yes | - | The registry identifier of the transmuted state. |
-| `evaluator` | `TopologyEvaluator` | No | `PROBABILISTIC` | Validates execution against topological probability scalars. |
+| `evaluator` | [`TopologyEvaluator`](#topologyevaluator) | No | `PROBABILISTIC` | Validates execution against topological probability scalars. |
 
 ### `burst_block`
 Spawns particles centered on the block.
@@ -209,7 +211,7 @@ Spawns particles centered on the block.
 | `particle` | `ParticleOptions` | Yes | - | The visual particle type to spawn. |
 | `count` | `LevelBasedValue` | Yes | - | The quantity of particles spawned per burst. |
 | `speed` | `LevelBasedValue` | Yes | - | The velocity multiplier applied to the spawned particles. |
-| `evaluator` | `TopologyEvaluator` | No | `PROBABILISTIC` | Validates execution against topological probability scalars. |
+| `evaluator` | [`TopologyEvaluator`](#topologyevaluator) | No | `PROBABILISTIC` | Validates execution against topological probability scalars. |
 
 ### `play_sound_block`
 Triggers an audio event at the block coordinates.
@@ -245,7 +247,7 @@ Afflicts the entity with defined mob effects.
 
 | Property | Type | Required | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `potion_effects` | `List<PotionPayload>`| Yes | - | Array defining the registry identifiers, durations, and amplifiers of effects. |
+| `potion_effects` | `List<`[`PotionPayload`](#potionpayload)`>`| Yes | - | Array defining the registry identifiers, durations, and amplifiers of effects. |
 | `entity_filter` | `ContextPredicate`| No | - | Evaluates the target entity against loot context parameters. |
 
 ### `clear_effects`
@@ -316,7 +318,7 @@ Locks the entity into a structured gravitational orbit.
 | `orbital_radius` | `LevelBasedValue` | Yes | - | Target distance from the epicenter the entity attempts to maintain. |
 | `orbit_velocity` | `LevelBasedValue` | No | `0.2` | Tangential force pushing the entity along the rotation vector. |
 | `drag_multiplier` | `LevelBasedValue` | No | `0.8` | Friction parameter dampening the entity's existing momentum. |
-| `distance_scaling`| `DistanceScalingFunction`| No | `constant` | Algorithm determining force falloff based on the distance error to the radius. |
+| `distance_scaling`| [`DistanceScalingFunction`](#distance-scaling-functions)| No | `constant` | Algorithm determining force falloff based on the distance error to the radius. |
 | `axis` | `FieldAxis` | No | - | Geometric plane locking the orbital rotation pattern. Defaults to chaotic spherical if absent. |
 | `rotation_direction`| `RotationDirection` | No | `any` | Determines whether the orbit flows clockwise, counter-clockwise, or splits based on entity ID. |
 | `entity_filter` | `ContextPredicate`| No | - | Evaluates the target entity against loot context parameters. |
@@ -350,7 +352,7 @@ Spawns an area effect cloud at the entity.
 
 | Property | Type | Required | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `potion_effects` | `List<PotionPayload>`| Yes | - | Array defining the registry identifiers, durations, and amplifiers of effects applied by the cloud. |
+| `potion_effects` | `List<`[`PotionPayload`](#potionpayload)`>`| Yes | - | Array defining the registry identifiers, durations, and amplifiers of effects applied by the cloud. |
 | `cloud_radius` | `LevelBasedValue` | Yes | - | Expanding bounds radius of the generated area effect cloud. |
 | `entity_filter` | `ContextPredicate`| No | - | Evaluates the target entity against loot context parameters. |
 
@@ -387,7 +389,7 @@ Computes and spawns an explosion payload at the target.
 | `fuse_ticks` | `LevelBasedValue` | No | `0.0` | Execution delay timer for the blast. |
 | `fuse_variance` | `LevelBasedValue` | No | `0.0` | Random temporal variance applied to the fuse. |
 | `spatial_delay` | `LevelBasedValue` | No | `0.0` | Temporal delay parameter offset explicitly by the distance from the epicenter. |
-| `distribution` | `ProbabilityDistribution`| No | - | Defines randomized spatial sampling bounds. Falls back to uniform distribution if omitted. |
+| `distribution` | [`ProbabilityDistribution`](#probabilitydistribution)| No | - | Defines randomized spatial sampling bounds. Falls back to uniform distribution if omitted. |
 | `entity_filter` | `ContextPredicate`| No | - | Evaluates the target entity against loot context parameters. |
 
 ### `lightning_strike`
@@ -399,7 +401,7 @@ Spawns a lightning bolt at the targeted location.
 | `delay_ticks` | `LevelBasedValue` | No | `0.0` | Execution delay timer for the strike. |
 | `delay_variance` | `LevelBasedValue` | No | `0.0` | Random temporal variance applied to the delay. |
 | `visual_only` | `Boolean` | No | `false` | Nullifies block destruction and entity damage outputs from the bolt. |
-| `distribution` | `ProbabilityDistribution`| No | - | Defines randomized spatial sampling bounds. Falls back to uniform distribution if omitted. |
+| `distribution` | [`ProbabilityDistribution`](#probabilitydistribution)| No | - | Defines randomized spatial sampling bounds. Falls back to uniform distribution if omitted. |
 | `entity_filter` | `ContextPredicate`| No | - | Evaluates the target entity against loot context parameters. |
 
 ### `surface_hazard`
@@ -410,7 +412,7 @@ Spawns a hazard tracking the highest block surface near the target.
 | `entity_type` | `EntityType` | Yes | - | Registry identifier of the hazard spawned (e.g., Evoker Fangs). |
 | `count` | `LevelBasedValue` | No | `1.0` | Total hazards generated per evaluation. |
 | `vertical_search`| `LevelBasedValue` | No | `5.0` | Extends the Y-axis validation check bounds tracking viable surface terrain. |
-| `distribution` | `ProbabilityDistribution`| No | - | Defines randomized spatial sampling bounds. Falls back to uniform distribution if omitted. |
+| `distribution` | [`ProbabilityDistribution`](#probabilitydistribution)| No | - | Defines randomized spatial sampling bounds. Falls back to uniform distribution if omitted. |
 | `entity_filter` | `ContextPredicate`| No | - | Evaluates the target entity against loot context parameters. |
 
 ### `play_sound_volume`
@@ -435,7 +437,7 @@ Spawns randomly distributed particles within the volume boundaries.
 | `particle` | `ParticleOptions` | Yes | - | The visual particle type to spawn. |
 | `count` | `LevelBasedValue` | Yes | - | The quantity of particles spawned. |
 | `speed` | `LevelBasedValue` | Yes | - | The scalar applied against random velocity axes per particle. |
-| `distribution` | `ProbabilityDistribution`| Yes | - | Configures sampling coordinates utilized by the particle generator. |
+| `distribution` | [`ProbabilityDistribution`](#probabilitydistribution)| Yes | - | Configures sampling coordinates utilized by the particle generator. |
 
 ### `vector_field`
 Spawns particles traversing along explicit topological axes.
@@ -446,4 +448,4 @@ Spawns particles traversing along explicit topological axes.
 | `count` | `LevelBasedValue` | Yes | - | The quantity of particles spawned. |
 | `speed` | `LevelBasedValue` | Yes | - | The magnitude applied to the resolved vector driving the particle. |
 | `axis` | `FieldAxis` | No | - | Explicit geometry aligning the particle movement. Falls back to field axes if absent. |
-| `distribution` | `ProbabilityDistribution`| Yes | - | Configures sampling coordinates utilized by the particle generator. |
+| `distribution` | [`ProbabilityDistribution`](#probabilitydistribution)| Yes | - | Configures sampling coordinates utilized by the particle generator. |
