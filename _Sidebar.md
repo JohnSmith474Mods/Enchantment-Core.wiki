@@ -11,7 +11,7 @@
   * [Config](config)
     * [Debug](debug)
     * [Orphanage](Orphanage)
-  * [DataGen Guide](datagen-guide)
+  * [Data Generation](data-generation)
 
 ### [API Reference](api-reference)
   * [Configurable Enchantments](configurable-enchantments)
