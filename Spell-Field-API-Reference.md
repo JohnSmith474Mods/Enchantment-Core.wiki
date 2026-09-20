@@ -1,5 +1,3 @@
-# Spell Field API Reference
-
 The following JSON schemas define the Spell Field API. All scalar values utilize `LevelBasedValue` unless otherwise specified.
 
 ## Core Component Schema
@@ -41,6 +39,18 @@ Calculates field strength multipliers based on distance metrics from the origin.
 
 ## Common Objects
 
+### `SpatialVector`
+Represents a composite spatial translation offset integrating both absolute global coordinates and dynamic local coordinates.
+
+| Property | Type | Required | Default | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `x` | `LevelBasedValue` | No | `0.0` | Absolute Cartesian offset along the X-axis. |
+| `y` | `LevelBasedValue` | No | `0.0` | Absolute Cartesian offset along the Y-axis. |
+| `z` | `LevelBasedValue` | No | `0.0` | Absolute Cartesian offset along the Z-axis. |
+| `forward` | `LevelBasedValue` | No | `0.0` | Entity-relative longitudinal offset aligned with the caster's line of sight. |
+| `up` | `LevelBasedValue` | No | `0.0` | Entity-relative vertical offset aligned with the caster's up vector. |
+| `right` | `LevelBasedValue` | No | `0.0` | Entity-relative lateral offset aligned with the caster's horizontal plane. |
+
 ### `TopologyEvaluator`
 Validates block modifications against topological probability scalars.
 
@@ -63,6 +73,40 @@ Defines a specific mob effect application.
 | `effect` | `Holder<MobEffect>` | Yes | - | Registry identifier for the potion effect. |
 | `duration_ticks` | `LevelBasedValue` | Yes | - | Lifespan of the applied effect. |
 | `amplifier` | `LevelBasedValue` | Yes | - | Strength level of the applied effect. |
+
+---
+
+## Enumerations
+
+### `DistanceMetric`
+Defines the mathematical algorithm utilized to calculate spatial distance constraints within a topology.
+
+| Value | Description |
+| :--- | :--- |
+| `euclidean` | Standard linear distance calculation (L2 norm). |
+| `manhattan` | Grid-based distance calculation summing the absolute differences of Cartesian coordinates (L1 norm). |
+
+### `FieldAxis`
+Defines spatial alignment vectors and corresponding impulse calculation vectors based on entity reference frames.
+
+| Value | Description |
+| :--- | :--- |
+| `vertical` | Aligns with the absolute global Y-axis. |
+| `longitudinal` | Aligns with the entity's direct line of sight (forward vector). |
+| `lateral` | Aligns with the entity's horizontal lateral plane (right vector). |
+| `radial` | Aligns with the vector extending outward from the evaluation epicenter toward the target. |
+| `azimuthal` | Defines a vector tangent to the radius on the horizontal plane (orbital motion). |
+| `nutational` | Defines a vector tangent to the radius on the longitudinal plane (pitching orbit). |
+| `torsional` | Defines a vector tangent to the radius on the lateral plane (rolling orbit). |
+
+### `RotationDirection`
+Defines the rotational path behavior for orbital motion mechanics.
+
+| Value | Description |
+| :--- | :--- |
+| `clockwise` | Forces a strictly clockwise trajectory. |
+| `counter_clockwise` | Forces a strictly counter-clockwise trajectory. |
+| `any` | Allows dynamic assignment of rotation direction (e.g., varying by entity ID parity). |
 
 ---
 
@@ -108,6 +152,8 @@ Returns an S-curve multiplier crossing 50% power at the defined midpoint.
 | :--- | :--- | :--- | :--- | :--- |
 | `steepness` | `Float` | No | `1.0` | Multiplier controlling the gradient slope of the S-curve. |
 | `midpoint_ratio`| `Float` | No | `1.0` | Fractional coordinate (0.0 to 1.0) defining the 50% power intersection point. |
+
+---
 
 ## Spell Field Shapes
 
