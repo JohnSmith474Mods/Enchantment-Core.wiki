@@ -1,4 +1,11 @@
-### [Home](home)
+## [Home](home)
+
+## [Developer Documentation](developer-documentation)
+
+### [Config](config)
+  * [General](general)
+  * [Debug](debug)
+  * [Client](client)
 
 ### [API Reference](api-reference)
   * [Configurable Enchantments](configurable-enchantments)
