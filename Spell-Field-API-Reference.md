@@ -19,23 +19,23 @@ Defines an individual spatial boundary and its topology rules.
 | Property | Type | Required | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `shape` | [`SpellFieldShape`](#spell-field-shapes) | No | - | Geometric shape defining the hard volume bounds. |
-| `offset` | `SpatialVector` | No | `(0,0,0)` | Offset vector shifting the volume epicenter relative to the caster. |
+| `offset` | [`SpatialVector`](#spatialvector) | No | `(0,0,0)` | Offset vector shifting the volume epicenter relative to the caster. |
 | `topology` | [`FieldTopology`](#fieldtopology) | No | - | Mathematical topology defining multiplier falloffs and active boundaries. |
 
 ### `FieldTopology`
 Calculates field strength multipliers based on distance metrics from the origin.
 
-| Property | Type | Required | Default | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `origin_range` | `LevelBasedValue` | Yes | - | Maximum distance evaluated from the epicenter. |
-| `axial_range` | `LevelBasedValue` | No | - | Maximum distance evaluated along the designated axis. |
-| `radial_range` | `LevelBasedValue` | No | - | Maximum distance evaluated perpendicular to the designated axis. |
-| `origin_offset` | `SpatialVector` | No | `(0,0,0)` | Local translation shifting the topological center. |
-| `axis` | `SpatialVector` | No | - | Directional vector establishing the topology orientation. |
-| `origin_scaling` | [`DistanceScalingFunction`](#distance-scaling-functions)| No | `constant` | Modifier calculating strength drop-off from the origin point. |
-| `axial_scaling` | [`DistanceScalingFunction`](#distance-scaling-functions)| No | `constant` | Modifier calculating strength drop-off along the axis. |
-| `radial_scaling` | [`DistanceScalingFunction`](#distance-scaling-functions)| No | `constant` | Modifier calculating strength drop-off radially from the axis. |
-| `metric` | `DistanceMetric` | No | `euclidean` | Mathematical algorithm evaluating the spatial distances. |
+| Property | Type                                                     | Required | Default | Description |
+| :--- |:---------------------------------------------------------| :--- | :--- | :--- |
+| `origin_range` | `LevelBasedValue`                                        | Yes | - | Maximum distance evaluated from the epicenter. |
+| `axial_range` | `LevelBasedValue`                                        | No | - | Maximum distance evaluated along the designated axis. |
+| `radial_range` | `LevelBasedValue`                                        | No | - | Maximum distance evaluated perpendicular to the designated axis. |
+| `origin_offset` | [`SpatialVector`](#spatialvector)                        | No | `(0,0,0)` | Local translation shifting the topological center. |
+| `axis` | [`SpatialVector`](#spatialvector)                        | No | - | Directional vector establishing the topology orientation. |
+| `origin_scaling` | [`DistanceScalingFunction`](#distance-scaling-functions) | No | `constant` | Modifier calculating strength drop-off from the origin point. |
+| `axial_scaling` | [`DistanceScalingFunction`](#distance-scaling-functions) | No | `constant` | Modifier calculating strength drop-off along the axis. |
+| `radial_scaling` | [`DistanceScalingFunction`](#distance-scaling-functions) | No | `constant` | Modifier calculating strength drop-off radially from the axis. |
+| `metric` | [`DistanceMetric`](#distancemetric)                      | No | `euclidean` | Mathematical algorithm evaluating the spatial distances. |
 
 ## Common Objects
 
@@ -352,22 +352,22 @@ Applies kinetic velocity along a designated axis.
 | Property | Type | Required | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `strength` | `LevelBasedValue` | Yes | - | Velocity magnitude applied to the entity's delta movement. |
-| `direction` | `FieldAxis` | No | `radial` | Vector logic determining the impulse heading relative to the epicenter. |
+| `direction` | [`FieldAxis`](#fieldaxis) | No | `radial` | Vector logic determining the impulse heading relative to the epicenter. |
 | `entity_filter` | `ContextPredicate`| No | - | Evaluates the target entity against loot context parameters. |
 
 ### `orbit`
 Locks the entity into a structured gravitational orbit.
 
-| Property | Type | Required | Default | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `attraction_strength`| `LevelBasedValue` | Yes | - | Force vector pulling the entity toward the orbital threshold. |
-| `orbital_radius` | `LevelBasedValue` | Yes | - | Target distance from the epicenter the entity attempts to maintain. |
-| `orbit_velocity` | `LevelBasedValue` | No | `0.2` | Tangential force pushing the entity along the rotation vector. |
-| `drag_multiplier` | `LevelBasedValue` | No | `0.8` | Friction parameter dampening the entity's existing momentum. |
-| `distance_scaling`| [`DistanceScalingFunction`](#distance-scaling-functions)| No | `constant` | Algorithm determining force falloff based on the distance error to the radius. |
-| `axis` | `FieldAxis` | No | - | Geometric plane locking the orbital rotation pattern. Defaults to chaotic spherical if absent. |
-| `rotation_direction`| `RotationDirection` | No | `any` | Determines whether the orbit flows clockwise, counter-clockwise, or splits based on entity ID. |
-| `entity_filter` | `ContextPredicate`| No | - | Evaluates the target entity against loot context parameters. |
+| Property | Type                                                     | Required | Default | Description |
+| :--- |:---------------------------------------------------------| :--- | :--- | :--- |
+| `attraction_strength`| `LevelBasedValue`                                        | Yes | - | Force vector pulling the entity toward the orbital threshold. |
+| `orbital_radius` | `LevelBasedValue`                                        | Yes | - | Target distance from the epicenter the entity attempts to maintain. |
+| `orbit_velocity` | `LevelBasedValue`                                        | No | `0.2` | Tangential force pushing the entity along the rotation vector. |
+| `drag_multiplier` | `LevelBasedValue`                                        | No | `0.8` | Friction parameter dampening the entity's existing momentum. |
+| `distance_scaling`| [`DistanceScalingFunction`](#distance-scaling-functions) | No | `constant` | Algorithm determining force falloff based on the distance error to the radius. |
+| `axis` | [`FieldAxis`](#fieldaxis)                                | No | - | Geometric plane locking the orbital rotation pattern. Defaults to chaotic spherical if absent. |
+| `rotation_direction`| [`RotationDirection`](#rotationdirection)                | No | `any` | Determines whether the orbit flows clockwise, counter-clockwise, or splits based on entity ID. |
+| `entity_filter` | `ContextPredicate`                                       | No | - | Evaluates the target entity against loot context parameters. |
 
 ### `random_teleport`
 Relocates the entity blindly within a radius.
@@ -488,10 +488,10 @@ Spawns randomly distributed particles within the volume boundaries.
 ### `vector_field`
 Spawns particles traversing along explicit topological axes.
 
-| Property | Type | Required | Default | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `particle` | `ParticleOptions` | Yes | - | The visual particle type to spawn. |
-| `count` | `LevelBasedValue` | Yes | - | The quantity of particles spawned. |
-| `speed` | `LevelBasedValue` | Yes | - | The magnitude applied to the resolved vector driving the particle. |
-| `axis` | `FieldAxis` | No | - | Explicit geometry aligning the particle movement. Falls back to field axes if absent. |
-| `distribution` | [`ProbabilityDistribution`](#probabilitydistribution)| Yes | - | Configures sampling coordinates utilized by the particle generator. |
+| Property | Type                                                  | Required | Default | Description |
+| :--- |:------------------------------------------------------| :--- | :--- | :--- |
+| `particle` | `ParticleOptions`                                     | Yes | - | The visual particle type to spawn. |
+| `count` | `LevelBasedValue`                                     | Yes | - | The quantity of particles spawned. |
+| `speed` | `LevelBasedValue`                                     | Yes | - | The magnitude applied to the resolved vector driving the particle. |
+| `axis` | [`FieldAxis`](#fieldaxis)                             | No | - | Explicit geometry aligning the particle movement. Falls back to field axes if absent. |
+| `distribution` | [`ProbabilityDistribution`](#probabilitydistribution) | Yes | - | Configures sampling coordinates utilized by the particle generator. |
