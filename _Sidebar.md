@@ -2,3 +2,4 @@
   * [Configurable Enchantments](configurable-enchantments)
   * [Level Based Values](level-based-values)
   * [Effect Components](effect-components)
+    * [Spell Field](spell-field)
