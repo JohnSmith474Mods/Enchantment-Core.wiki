@@ -147,7 +147,7 @@ Automatically injects dynamic configuration wrappers into all enchantments withi
 **Syntax:**
 `/enchantment_core import <source_namespace> <target_namespace>`
 
-*   **`source_namespace`**: The registry namespace of the enchantments you want to modify (e.g., `minecraft`, `advanced_swords`).
+*   **`source_namespace`**: The registry namespace of the enchantments you want to modify (e.g., `minecraft`, `my_mod`).
 *   **`target_namespace`**: The mod ID of the target configuration registry where the dynamic properties should be bound.
 *   **Output:** Generates fully configured JSON files in your server/client directory at: `enchantment_core/import/<source_namespace>/enchantment/`
 
