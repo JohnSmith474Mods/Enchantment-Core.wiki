@@ -15,9 +15,9 @@ Spawns an explosion centered on a target entity or at a specific world coordinat
 | Property | Type | Required | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
 | `chance` | `LevelBasedValue` | No | `1.0` | Probability (0.0 to 1.0) of the explosion triggering. |
-| `explosion` | `ExplosionObject` | Yes | - | An embedded object defining the physical explosion properties. |
+| `explosion` | `ExplosionDefinition` | Yes | - | An embedded object defining the physical explosion properties. |
 
-**ExplosionObject Properties:**
+**ExplosionDefinition Properties:**
 
 | Property | Type | Required | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
