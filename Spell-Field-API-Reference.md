@@ -81,10 +81,10 @@ Defines a specific mob effect application.
 ### `DistanceMetric`
 Defines the mathematical algorithm utilized to calculate spatial distance constraints within a topology.
 
-| Value | Description |
-| :--- | :--- |
-| `euclidean` | Standard linear distance calculation (L2 norm). |
-| `manhattan` | Grid-based distance calculation summing the absolute differences of Cartesian coordinates (L1 norm). |
+| Value | Description                                                                                                     |
+| :--- |:----------------------------------------------------------------------------------------------------------------|
+| `euclidean` | Standard linear distance calculation ([L2 norm](https://en.wikipedia.org/wiki/Euclidean_space#Euclidean_norm)). |
+| `manhattan` | Grid-based distance calculation summing the absolute differences of Cartesian coordinates ([L1 norm](https://en.wikipedia.org/wiki/Taxicab_geometry)).        |
 
 ### `FieldAxis`
 Defines spatial alignment vectors and corresponding impulse calculation vectors based on entity reference frames.
