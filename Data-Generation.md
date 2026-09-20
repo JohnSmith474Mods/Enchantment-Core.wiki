@@ -6,7 +6,7 @@ This guide will walk you through the standard process of generating an enchantme
 
 ## Prerequisites
 
-Before beginning, ensure your modding environment (NeoForge or Fabric) is already configured for Data Generation. You should be familiar with creating a `DatapackBuiltinEntriesProvider` (or equivalent registry provider) and bootstrapping registry entries.
+Before beginning, ensure your modding environment is already configured for Data Generation. You should be familiar with creating a `DatapackBuiltinEntriesProvider` (or equivalent registry provider) and bootstrapping registry entries.
 
 You will be doing your work inside a `BootstrapContext<Enchantment>`, which provides the registries and registration methods needed to build enchantments.
 
