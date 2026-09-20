@@ -1,213 +1,135 @@
-Enchantment Core intercepts Minecraft's core Enchantment codec to allow datapack creators to replace static enchantment properties with dynamic, runtime-configurable variables via [Config Overhauled](https://modrinth.com/mod/config-overhauled).
+Enchantment Core intercepts Minecraft's core Enchantment codec to allow static properties to be substituted with dynamic [Config Overhauled](https://modrinth.com/mod/config-overhauled) wrappers.
 
-Any supported vanilla property can be replaced with a configuration wrapper object containing a [`ConfigDescription`](https://github.com/JohnSmith474Mods/Config-Overhauled/wiki/API-Reference) and a `fallback` value. If the configuration mod is missing or the property fails to load, the game safely defaults to the `fallback`.
+## Supported Injection Targets
 
-## Supported Properties
-
-The following standard enchantment properties can be converted into dynamic configuration wrappers.
-
-| JSON Key | Target Data Type | Description |
+| JSON Key | Target Data Type | Wrapper Type |
 | :--- | :--- | :--- |
-| `max_level` | Primitive Integer | Maximum achievable level of the enchantment. |
-| `weight` | Primitive Integer | Loot generation weight (rarity). |
-| `anvil_cost` | Primitive Integer | Base experience cost multiplier applied in the Anvil. |
-| `min_cost` | Cost Object | The minimum enchanting power required to reveal this enchantment. |
-| `max_cost` | Cost Object | The maximum enchanting power range. |
-| `supported_items` | Item Set | The complete list of items/tags compatible with this enchantment. |
-| `primary_items` | Item Set | The primary list of items/tags preferred by the enchanting table. |
-| `slots` | Slot List | The valid equipment slots where the enchantment effects operate. |
+| `max_level` | Primitive Integer | [Primitive Wrapper](#primitive-wrapper) |
+| `weight` | Primitive Integer | [Primitive Wrapper](#primitive-wrapper) |
+| `anvil_cost` | Primitive Integer | [Primitive Wrapper](#primitive-wrapper) |
+| `min_cost` | Cost Object | [Cost Object Wrapper](#cost-object-wrapper) |
+| `max_cost` | Cost Object | [Cost Object Wrapper](#cost-object-wrapper) |
+| `supported_items` | Item Set | [Item Set Wrapper](#item-set-wrapper) |
+| `primary_items` | Item Set | [Item Set Wrapper](#item-set-wrapper) |
+| `slots` | Slot List | [Slot List Wrapper](#slot-list-wrapper) |
 
 ---
 
-## Primitive Wrappers
+## Wrapper Schemas
 
-Used for `max_level`, `weight`, and `anvil_cost`. 
-
-Instead of defining the value as a raw integer, define it as a JSON object containing the `config` description and the integer `fallback`.
-
-### Schema
+### Primitive Wrapper
+**Targets:** `max_level`, `weight`, `anvil_cost`
 
 | Property | Type | Required | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `config` | [`ConfigDescription`](https://github.com/JohnSmith474Mods/Config-Overhauled/wiki/API-Reference) | Yes | - | The target configuration property to read at runtime. |
-| `fallback` | `Integer` | Yes | - | The vanilla integer value used if the config is unavailable. |
+| `config` | [`ConfigDescription`](https://github.com/JohnSmith474Mods/Config-Overhauled/wiki/API-Reference) | Yes | - | Runtime configuration target. |
+| `fallback` | `Integer` | Yes | - | Static fallback value. |
 
-### Example
-
-**Vanilla Implementation:**
+Template:
 ```json
 {
-  "max_level": 5
+  "config": {
+    "mod_id": "target_mod",
+    "category": "balance",
+    "group": "enchantments",
+    "property": "value"
+  },
+  "fallback": 5
 }
 ```
 
-**Configurable Implementation:**
+### Cost Object Wrapper
+**Targets:** `min_cost`, `max_cost`
+
+| Property | Type | Required | Default | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `base` | `Integer` OR [`Primitive Wrapper`](#primitive-wrapper) | Yes | - | Level 1 baseline cost. |
+| `per_level_above_first`| `Integer` OR [`Primitive Wrapper`](#primitive-wrapper) | Yes | - | Incremental cost per level. |
+
+Template:
 ```json
 {
-  "max_level": {
+  "base": {
     "config": {
-      "mod_id": "my_mod",
-      "category": "balance",
-      "group": "enchantments",
-      "property": "sharpness_max_level"
+      "mod_id": "target_mod",
+      "category": "costs",
+      "group": "enchantment_name",
+      "property": "base_cost"
     },
-    "fallback": 5
-  }
-}
-```
-
----
-
-## Cost Object Wrappers
-
-Used for `min_cost` and `max_cost`. 
-
-Enchantment costs are objects containing `base` and `per_level_above_first` attributes. You can dynamically configure either or both of these nested attributes using Primitive Wrappers.
-
-### Schema
-
-| Property | Type | Required | Default | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `base` | `Integer` OR `Primitive Wrapper` | Yes | - | The baseline cost at level 1. |
-| `per_level_above_first`| `Integer` OR `Primitive Wrapper` | Yes | - | The cost added per additional enchantment level. |
-
-### Example
-
-**Vanilla Implementation:**
-```json
-{
-  "min_cost": {
-    "base": 1,
-    "per_level_above_first": 11
-  }
-}
-```
-
-**Configurable Implementation:**
-```json
-{
-  "min_cost": {
-    "base": {
-      "config": {
-        "mod_id": "my_mod",
-        "category": "costs",
-        "group": "sharpness",
-        "property": "min_cost_base"
-      },
-      "fallback": 1
-    },
-    "per_level_above_first": {
-      "config": {
-        "mod_id": "my_mod",
-        "category": "costs",
-        "group": "sharpness",
-        "property": "min_cost_per_level"
-      },
-      "fallback": 11
-    }
-  }
-}
-```
-
----
-
-## Item Set Wrappers
-
-Used for `supported_items` and `primary_items`. 
-
-Allows modpack developers to dynamically adjust which items can receive specific enchantments at runtime. The fallback accepts either a single string or an array of strings representing items or item tags.
-
-### Schema
-
-| Property | Type | Required | Default | Description |
-| :--- | :--- | :--- | :--- | :--- |
-| `config` | [`ConfigDescription`](https://github.com/JohnSmith474Mods/Config-Overhauled/wiki/API-Reference) | Yes | - | The target configuration property to read at runtime. |
-| `fallback` | `String` OR `List<String>` | Yes | - | The vanilla item(s) or tag(s) (prefix with `#`) used if the config is unavailable. |
-
-### Example
-
-**Vanilla Implementation:**
-```json
-{
-  "supported_items": "#minecraft:swords"
-}
-```
-
-**Configurable Implementation:**
-```json
-{
-  "supported_items": {
+    "fallback": 1
+  },
+  "per_level_above_first": {
     "config": {
-      "mod_id": "my_mod",
-      "category": "equipment",
-      "group": "sharpness",
-      "property": "supported"
+      "mod_id": "target_mod",
+      "category": "costs",
+      "group": "enchantment_name",
+      "property": "per_level_cost"
     },
-    "fallback": [
-      "#minecraft:swords",
-      "minecraft:axe"
-    ]
+    "fallback": 11
   }
 }
 ```
 
----
-
-## Slot List Wrappers
-
-Used for the `slots` attribute.
-
-Allows dynamic adjustment of which equipment slots an enchantment is considered "active" in (e.g., making a chestplate enchantment work in the leggings slot).
-
-### Schema
+### Item Set Wrapper
+**Targets:** `supported_items`, `primary_items`
 
 | Property | Type | Required | Default | Description |
 | :--- | :--- | :--- | :--- | :--- |
-| `config` | [`ConfigDescription`](https://github.com/JohnSmith474Mods/Config-Overhauled/wiki/API-Reference) | Yes | - | The target configuration property to read at runtime. |
-| `fallback` | `String` OR `List<String>` | Yes | - | The vanilla equipment slot group(s) (e.g., `mainhand`, `armor`, `any`) used if the config is unavailable. |
+| `config` | [`ConfigDescription`](https://github.com/JohnSmith474Mods/Config-Overhauled/wiki/API-Reference) | Yes | - | Runtime configuration target. |
+| `fallback` | `String` OR `List<String>` | Yes | - | Static fallback item/tag identifiers. |
 
-### Example
-
-**Vanilla Implementation:**
+Template:
 ```json
 {
-  "slots": [
+  "config": {
+    "mod_id": "target_mod",
+    "category": "equipment",
+    "group": "enchantment_name",
+    "property": "supported"
+  },
+  "fallback": [
+    "#minecraft:swords",
+    "minecraft:axe"
+  ]
+}
+```
+
+### Slot List Wrapper
+**Targets:** `slots`
+
+| Property | Type | Required | Default | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `config` | [`ConfigDescription`](https://github.com/JohnSmith474Mods/Config-Overhauled/wiki/API-Reference) | Yes | - | Runtime configuration target. |
+| `fallback` | `String` OR `List<String>` | Yes | - | Static fallback equipment slot groups. |
+
+Template:
+```json
+{
+  "config": {
+    "mod_id": "target_mod",
+    "category": "equipment",
+    "group": "enchantment_name",
+    "property": "active_slots"
+  },
+  "fallback": [
     "mainhand",
     "offhand"
   ]
 }
 ```
 
-**Configurable Implementation:**
-```json
-{
-  "slots": {
-    "config": {
-      "mod_id": "my_mod",
-      "category": "equipment",
-      "group": "sharpness",
-      "property": "active_slots"
-    },
-    "fallback": [
-      "mainhand",
-      "offhand"
-    ]
-  }
-}
-```
+---
 
 ## Orphaned Configurations
 
-If a datapack utilizes a configuration wrapper that points to a `mod_id` which is currently unloaded or lacks a registered `ConfigManager` (and no valid fallback mod is available), the system will safely catch and adopt these missing properties to prevent the datapack from failing.
+**Trigger:** Target `mod_id` is unloaded or lacks a registered `ConfigManager`.
+**Behavior:** System adopts properties into Enchantment Core's configuration registry and alerts permission level 2+ operators in-game.
 
-These "orphaned" properties are automatically regenerated and made available within Enchantment Core's own configuration menu. Server operators (permission level 2+) will receive an in-game alert with a warning message when orphans are adopted into the environment.
+**Adoption Mapping:**
+*   **Mod ID:** `enchantment_core`
+*   **Category:** `orphans`
+*   **Group:** `<original_mod_id>.<original_category>`
+*   **Property:** `<original_group>.<original_property>`
 
-The adopted configurations can be located and edited under the **Orphans** tab in the Enchantment Core config, mapped using the following structure:
-
-* **Mod ID:** `enchantment_core`
-* **Category:** `orphans`
-* **Group:** `<original_mod_id>.<original_category>`
-* **Property:** `<original_group>.<original_property>`
-
-**Example:**
-If the missing configuration wrapper was originally targeted at `example_mod:balance.weapons.damage_multiplier`, Enchantment Core will adopt and expose it as `enchantment_core:orphans.example_mod.balance.weapons.damage_multiplier`.
+**Example Transformation:**
+`example_mod:balance.weapons.damage_multiplier` -> `enchantment_core:orphans.example_mod.balance.weapons.damage_multiplier`
