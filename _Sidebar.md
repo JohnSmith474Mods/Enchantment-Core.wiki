@@ -1,3 +1,5 @@
+### [Home](home)
+
 ### [API Reference](api-reference)
   * [Configurable Enchantments](configurable-enchantments)
   * [Level Based Values](level-based-values)
