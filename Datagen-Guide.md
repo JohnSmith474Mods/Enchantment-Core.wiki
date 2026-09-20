@@ -1,5 +1,3 @@
-# Datagen Guide: Programmatic Enchantment Generation
-
 While writing JSON files by hand is perfectly valid, it can quickly become tedious and prone to syntax errors—especially when dealing with deeply nested objects like the Spell Field API. Thankfully, `EnchantmentCore` is built natively on Mojang's serialization framework DataFixerUpper utilizing Codecs. This means every component, effect, and configuration wrapper fully supports Minecraft's Data Generation (Datagen) ecosystem.
 
 Using Datagen allows you to construct your enchantments programmatically in Java. The compiler will catch your errors, you can utilize loops or helper methods to mass-produce enchantments, and the final JSON files are generated perfectly formatted every time.
