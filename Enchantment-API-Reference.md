@@ -133,3 +133,30 @@ Template:
 
 **Example Transformation:**
 `example_mod:balance.weapons.damage_multiplier` -> `enchantment_core:orphans.example_mod.balance.weapons.damage_multiplier`
+
+---
+
+## Datapack Utility Commands
+
+Enchantment Core provides in-game server commands (requiring permission level 2+) to automatically mass-convert enchantment JSON files, significantly speeding up datapack creation.
+
+### Import Command
+
+Automatically injects dynamic configuration wrappers into all enchantments within a specific namespace, mapping their properties to a target `ConfigManager`.
+
+**Syntax:**
+`/enchantment_core import <source_namespace> <target_namespace>`
+
+*   **`source_namespace`**: The registry namespace of the enchantments you want to modify (e.g., `minecraft`, `advanced_swords`).
+*   **`target_namespace`**: The mod ID of the target configuration registry where the dynamic properties should be bound.
+*   **Output:** Generates fully configured JSON files in your server/client directory at: `enchantment_core/import/<source_namespace>/enchantment/`
+
+### Export Command
+
+Strips all dynamic configuration wrappers from enchantments within a specific namespace, flattening them back into pure, vanilla-compliant static JSON files based on their current runtime/fallback values.
+
+**Syntax:**
+`/enchantment_core export <source_namespace>`
+
+*   **`source_namespace`**: The registry namespace of the enchantments you want to strip wrappers from.
+*   **Output:** Generates static vanilla JSON files in your server/client directory at: `enchantment_core/export/<source_namespace>/enchantment/`
