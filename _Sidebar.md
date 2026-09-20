@@ -1,6 +1,9 @@
-# [Home](home)
+#   [General](home)
+### [Home](home)
 
-# [Developer Documentation](developer-documentation)
+#   [Player's Handbook](player's-handbook)
+
+#   [Developer Documentation](developer-documentation)
 
 ### [Config](config)
   * [General](general)
