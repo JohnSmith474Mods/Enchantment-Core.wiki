@@ -123,6 +123,7 @@ Template:
 ## Orphaned Configurations
 
 **Trigger:** Target `mod_id` is unloaded or lacks a registered `ConfigManager`.
+
 **Behavior:** System adopts properties into Enchantment Core's configuration registry and alerts permission level 2+ operators in-game.
 
 **Adoption Mapping:**
