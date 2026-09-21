@@ -1,144 +1,257 @@
-While writing JSON files by hand is perfectly valid, it can quickly become tedious and prone to syntax errors—especially when dealing with deeply nested objects like the Spell Field API. Thankfully, `EnchantmentCore` is built natively on Mojang's serialization framework DataFixerUpper utilizing Codecs. This means every component, effect, and configuration wrapper fully supports Minecraft's Data Generation (Datagen) ecosystem.
+While writing JSON files by hand is perfectly valid, it can quickly become tedious and prone to syntax errors—especially when dealing with deeply nested objects like the Spell Field API. Thankfully, `EnchantmentCore` is built natively on Mojang's serialization framework DataFixerUpper utilizing Codecs. This means every component, effect, and parameter fully supports Minecraft's Data Generation (Datagen) ecosystem.
 
-Using Datagen allows you to construct your enchantments programmatically in Java. The compiler will catch your errors, you can utilize loops or helper methods to mass-produce enchantments, and the final JSON files are generated perfectly formatted every time.
+When maintaining a mod across Fabric, Forge, and NeoForge, duplicating data generation logic is an immense waste of time. Because the output of datagen (JSON files) is platform-agnostic, you can establish a **Single Source of Truth** for your entire workspace.
 
-This guide will walk you through the standard process of generating an enchantment using `EnchantmentCore` features, including how to inject dynamic configuration wrappers.
+This guide covers how to set up a unified datagen pipeline, construct enchantments scalably, and seamlessly integrate dynamic configuration wrappers.
 
-## Prerequisites
+---
 
-Before beginning, ensure your modding environment is already configured for Data Generation. You should be familiar with creating a `DatapackBuiltinEntriesProvider` (or equivalent registry provider) and bootstrapping registry entries.
+## Step 1: Workspace Setup (Single Source of Truth)
 
-You will be doing your work inside a `BootstrapContext<Enchantment>`, which provides the registries and registration methods needed to build enchantments.
+The strategy is to write all Data Providers using vanilla APIs inside the `common` project, execute the Data Generator using your preferred loader platform as the "driver," and route the output back into a shared `generated` folder within `common`.
 
-## Step 1: Building the Base Enchantment
+### 1.1 Common Project Configuration
+First, instruct Gradle to treat a newly created `generated` directory inside `common` as a valid resource folder, and expose the directories to the platform projects.
 
-In vanilla Minecraft, enchantments are constructed using the `Enchantment.Builder`. You define the definition (weight, max level, costs, etc.) and then attach effects. `EnchantmentCore` effects work exactly the same way.
-
-Let's create an "Explosive Strike" enchantment that utilizes `EnchantmentCore`'s custom explosion effect and a polynomial scaling function.
-
-```
-import johnsmith.enchantmentcore.enchantment.effect.ExplosionDefinition;
-import johnsmith.enchantmentcore.enchantment.effect.ExplosionEffect;
-import johnsmith.enchantmentcore.enchantment.value.PolynomialValue;
-import johnsmith.enchantmentcore.registry.EnchantmentEffectComponentRegistry;
-import net.minecraft.data.worldgen.BootstrapContext;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.tags.ItemTags;
-import net.minecraft.world.entity.EquipmentSlotGroup;
-import net.minecraft.world.item.enchantment.Enchantment;
-import net.minecraft.world.item.enchantment.LevelBasedValue;
-
-import java.util.Optional;
-
-public static void bootstrap(BootstrapContext<Enchantment> context) {
-    // 1. Define the ResourceKey for your enchantment
-    ResourceKey<Enchantment> explosiveStrikeKey = ResourceKey.create(
-            Registries.ENCHANTMENT, 
-            ResourceLocation.fromNamespaceAndPath("my_mod", "explosive_strike")
-    );
-
-    // 2. Build the vanilla definition
-    Enchantment.EnchantmentDefinition definition = Enchantment.definition(
-            context.lookup(Registries.ITEM).getOrThrow(ItemTags.SWORD_ENCHANTABLE),
-            2, // Weight
-            5, // Max Level (This will be our fallback value later)
-            Enchantment.dynamicCost(10, 5), // Min cost
-            Enchantment.dynamicCost(30, 5), // Max cost
-            4, // Anvil cost
-            EquipmentSlotGroup.MAINHAND
-    );
-
-    // 3. Construct an EnchantmentCore LevelBasedValue purely in Java
-    // This polynomial curve will dictate our explosion radius: value = 0.0 + (1.5 * (level + 0.0)^1.2)
-    LevelBasedValue radiusCurve = new PolynomialValue(1.5f, 1.2f, 0.0f, 0.0f);
-
-    // 4. Construct the custom effect payload
-    ExplosionDefinition explosionParams = new ExplosionDefinition(
-            radiusCurve, 
-            false, // createFire
-            true,  // damageEntities
-            ExplosionDefinition.ExplosionInteraction.NONE, 
-            Optional.empty(), // Immune filter
-            Optional.empty(), // Default small particles
-            Optional.empty(), // Default large particles
-            Optional.empty()  // Default sound
-    );
-
-    ExplosionEffect explosionEffect = new ExplosionEffect(LevelBasedValue.constant(1.0f), explosionParams);
-
-    // 5. Build the Enchantment using the Builder
-    Enchantment explosiveStrike = Enchantment.enchantment(definition)
-            .withEffect(EnchantmentEffectComponentRegistry.EXPLOSION_ENTITY, explosionEffect)
-            .build(explosiveStrikeKey.location());
-            
-    // (Wait before registering! We need to add our configuration wrappers next.)
-}
-
-```
-
-## Step 2: Injecting Configuration Wrappers
-
-One of the most powerful features of `EnchantmentCore` is the ability to wrap standard vanilla properties (like `max_level` or `anvil_cost`) with dynamic configurations via `Config Overhauled`.
-
-Because these wrappers are injected directly into the `Enchantment` class via mixins (using the `ConfigurableEnchantmentDefinition` interface), you cannot set them via the `Enchantment.Builder`. Instead, you must cast the built `Enchantment` object and set the wrappers *before* registering it.
-
-When datagenerating, the `Property<?>` portion of the wrapper can be left `null`, as the serialization codec only cares about extracting the `ConfigDescription`. The `fallback` value is automatically extracted from the base `EnchantmentDefinition` you provided in Step 1.
-
-```
-import johnsmith.configoverhauled.api.data.ConfigDescription;
-import johnsmith.enchantmentcore.api.config.ConfigurableEnchantmentDefinition;
-import johnsmith.enchantmentcore.api.config.wrapper.IntPropertyWrapper;
-
-// ... continued from Step 1
-
-// 6. Cast the built enchantment to our injected Duck Interface
-if (explosiveStrike instanceof ConfigurableEnchantmentDefinition configurable) {
-    
-    // Create a ConfigDescription pointing to the desired mod configuration property
-    ConfigDescription maxLevelConfig = new ConfigDescription(
-            "my_mod", 
-            "balance", 
-            "enchantments", 
-            "explosive_strike_max_level"
-    );
-
-    // Wrap it in an IntPropertyWrapper (passing null for the live Property parameter during datagen)
-    IntPropertyWrapper maxLevelWrapper = new IntPropertyWrapper(null, maxLevelConfig);
-
-    // Inject the wrapper
-    configurable.enchantment_core$setMaxLevelWrapper(maxLevelWrapper);
-}
-
-```
-
-During datagen, when `Enchantment.DIRECT_CODEC.encodeStart(...)` is eventually called by the data provider, the custom codec interceptor will notice the presence of `enchantment_core$getMaxLevelWrapper()`. It will pull the `fallback` value (5) from your definition, encode the `ConfigDescription`, and cleanly inject the `{"config": {...}, "fallback": 5}` JSON block into the final output.
-
-## Step 3: Registration
-
-Once your effects are attached and your configuration wrappers are injected into the object, you simply register it with the `BootstrapContext` as you would any vanilla enchantment.
-
-```
-    // 7. Register the finalized enchantment to the Datagen context
-    context.register(explosiveStrikeKey, explosiveStrike);
-
-```
-
-When you run your `RunData` task, the output JSON will look exactly as if you had written it by hand, complete with your custom logic and the `Config Overhauled` dynamic wrappers!
-
-### Helper Methods
-
-If you are generating many configurable enchantments, it is highly recommended to create a small utility method in your Datagen provider to handle the wrapper injection cleanly:
-
-```
-public static Enchantment makeConfigurable(Enchantment enchantment, String modId, String category, String propertyName) {
-    if (enchantment instanceof ConfigurableEnchantmentDefinition configurable) {
-        ConfigDescription config = new ConfigDescription(modId, category, "enchantment_max_levels", propertyName);
-        configurable.enchantment_core$setMaxLevelWrapper(new IntPropertyWrapper(null, config));
+In your `common/build.gradle`:
+```groovy
+sourceSets {
+    main {
+        resources {
+            // Include standard resources
+            srcDirs += ['src/main/resources']
+            // Include our routed datagen output
+            srcDirs += ['src/main/generated']
+        }
     }
-    return enchantment;
 }
 
-// Usage:
-// context.register(key, makeConfigurable(myEnchant, "my_mod", "balance", "sharpness_max"));
-
+artifacts {
+    // Expose directories to platform projects instead of a single jar
+    commonJava sourceSets.main.java.sourceDirectories.elements
+    commonResources sourceSets.main.resources.sourceDirectories.elements
+}
 ```
+
+### 1.2 Platform Drivers
+You only need to run the datagen task from one platform, but you can configure all of them to support it. 
+
+<details>
+<summary><b>Fabric Setup</b></summary>
+
+**`fabric/build.gradle`**:
+```groovy
+loom {
+    runs {
+        datagen {
+            inherit client
+            name "Data Generation"
+            vmArg "-Dfabric-api.datagen"
+            vmArg "-Dfabric-api.datagen.output-dir=${project(":common").file("src/main/generated")}"
+            vmArg "-Dfabric-api.datagen.modid=my_mod_id" // Change to your mod id
+            runDir "build/datagen"
+        }
+    }
+}
+```
+
+**`fabric/src/main/resources/fabric.mod.json`**:
+```json
+{
+    "entrypoints": {
+        "fabric-datagen": [
+            "com.yourname.yourmod.datagen.FabricDatagenEntrypoint"
+        ]
+    }
+}
+```
+
+**`FabricDatagenEntrypoint.java`**:
+```java
+public class FabricDatagenEntrypoint implements DataGeneratorEntrypoint {
+    @Override
+    public void onInitializeDataGenerator(FabricDataGenerator fabricDataGenerator) {
+        FabricDataGenerator.Pack pack = fabricDataGenerator.createPack();
+        pack.addProvider((output, registries) -> new FabricDynamicRegistryProvider(output, registries) {
+            @Override
+            protected void configure(HolderLookup.Provider registries, Entries entries) {
+                entries.addAll(registries.lookupOrThrow(Registries.ENCHANTMENT));
+            }
+            @Override
+            public String getName() { return "My Mod Datapack"; }
+        });
+    }
+
+    @Override
+    public void buildRegistry(RegistrySetBuilder registryBuilder) {
+        registryBuilder.add(Registries.ENCHANTMENT, EnchantmentEntriesProvider::bootstrap);
+    }
+}
+```
+</details>
+
+<details>
+<summary><b>NeoForge Setup</b></summary>
+
+**`neoforge/build.gradle`**:
+```groovy
+neoforge {
+    runs {
+        data {
+            data()
+            programArguments.addAll '--mod', mod_id,
+                    '--all',
+                    '--output', rootProject.file("common/src/main/generated").absolutePath,
+                    '--existing', rootProject.file("common/src/main/resources").absolutePath
+        }
+    }
+}
+```
+
+**`NeoForgeDatagenEntrypoint.java`**:
+```java
+@EventBusSubscriber(modid = Constants.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
+public class NeoForgeDatagenEntrypoint {
+    @SubscribeEvent
+    public static void onGatherData(GatherDataEvent event) {
+        DataGenerator generator = event.getGenerator();
+        PackOutput output = generator.getPackOutput();
+        RegistrySetBuilder builder = new RegistrySetBuilder()
+                .add(Registries.ENCHANTMENT, EnchantmentEntriesProvider::bootstrap);
+
+        generator.addProvider(
+                event.includeServer(),
+                new net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider(
+                        output, event.getLookupProvider(), builder, Set.of(Constants.MOD_ID)
+                )
+        );
+    }
+}
+```
+</details>
+
+<details>
+<summary><b>Forge Setup</b></summary>
+
+**`forge/build.gradle`**:
+```groovy
+minecraft {
+    runs {
+        data {
+            workingDirectory project.file('run-data')
+            args '--mod', mod_id,
+                 '--all',
+                 '--output', rootProject.file("common/src/main/generated").absolutePath,
+                 '--existing', rootProject.file("common/src/main/resources").absolutePath
+            mods { "${mod_id}" { source sourceSets.main } }
+        }
+    }
+}
+```
+
+**`ForgeDatagenEntrypoint.java`**:
+```java
+@Mod.EventBusSubscriber(modid = Constants.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
+public class ForgeDatagenEntrypoint {
+    @SubscribeEvent
+    public static void onGatherData(GatherDataEvent event) {
+        DataGenerator generator = event.getGenerator();
+        PackOutput output = generator.getPackOutput();
+        RegistrySetBuilder builder = new RegistrySetBuilder()
+                .add(Registries.ENCHANTMENT, EnchantmentEntriesProvider::bootstrap);
+
+        generator.addProvider(
+                event.includeServer(),
+                new net.minecraftforge.common.data.DatapackBuiltinEntriesProvider(
+                        output, event.getLookupProvider(), builder, Set.of(Constants.MOD_ID)
+                )
+        );
+    }
+}
+```
+</details>
+
+---
+
+## Step 2: Defining Enchantments (The Scalable Way)
+
+If you put all your enchantment logic in the central provider, the class will quickly become an unmanageable monolith. Instead, encapsulate each enchantment in its own class using static properties and Java `Function`s.
+
+This guarantees registry tags and items are evaluated only when the `BootstrapContext` is ready.
+
+**`ExplosiveStrike.java` (Inside common project):**
+```java
+public class ExplosiveStrike {
+    // 1. Define the ResourceKey
+    public static final ResourceKey<Enchantment> KEY = ResourceKey.create(
+            Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "explosive_strike")
+    );
+
+    // 2. Build the baseline definition using a Function
+    public static final Function<BootstrapContext<Enchantment>, Enchantment.EnchantmentDefinition> DEFINITION = (context) -> 
+            Enchantment.definition(
+                    context.lookup(Registries.ITEM).getOrThrow(ItemTags.SWORD_ENCHANTABLE),
+                    2, 5,
+                    Enchantment.dynamicCost(10, 5),
+                    Enchantment.dynamicCost(30, 5),
+                    4, EquipmentSlotGroup.MAINHAND
+            );
+
+    // 3. Construct the EnchantmentCore specific payload
+    public static final ExplosionEffect EFFECT = new ExplosionEffect(
+            LevelBasedValue.constant(1.0f),
+            new ExplosionDefinition(
+                    new PolynomialValue(1.5f, 1.2f, 0.0f, 0.0f),
+                    false, true, ExplosionDefinition.ExplosionInteraction.NONE,
+                    Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty()
+            )
+    );
+
+    // 4. Assemble the final builder
+    public static final Function<BootstrapContext<Enchantment>, Enchantment> ENCHANTMENT = (context) ->
+            Enchantment.enchantment(ExplosiveStrike.DEFINITION.apply(context))
+                       .withEffect(EnchantmentEffectComponents.POST_ATTACK,
+                                   EnchantmentTarget.ATTACKER,
+                                   EnchantmentTarget.VICTIM,
+                                   ExplosiveStrike.EFFECT
+                       ).build(ExplosiveStrike.KEY.location());
+}
+```
+
+Now, your central bootstrap class remains incredibly clean. You simply mass-register your modular enchantments:
+
+**`EnchantmentEntriesProvider.java`:**
+```java
+public class EnchantmentEntriesProvider {
+    public static void bootstrap(BootstrapContext<Enchantment> context) {
+        context.register(ExplosiveStrike.KEY, ExplosiveStrike.ENCHANTMENT.apply(context));
+        // context.register(OtherEnchant.KEY, OtherEnchant.ENCHANTMENT.apply(context));
+    }
+}
+```
+
+---
+
+## Step 3: Running Data Generation
+
+Run the Gradle task for your chosen driver platform to serialize the vanilla-compliant JSON files into your `common/src/main/generated/` folder.
+
+*   **Fabric:** `./gradlew :fabric:runDatagen`
+*   **NeoForge:** `./gradlew :neoforge:runData`
+*   **Forge:** `./gradlew :forge:runData`
+
+---
+
+## Step 4: Injecting Configuration Wrappers
+
+Because `Config Overhauled` dynamic wrappers require live property evaluation to ensure fallback integrity, **they cannot be injected natively during the headless Datagen phase**. The generated files from Step 3 are standard, static vanilla JSONs. 
+
+To make your enchantments configurable, you will use Enchantment Core's in-game bulk processor.
+
+1.  **Launch the Game:** Run the standard Minecraft client environment with your mod installed.
+2.  **Execute the Export Command:** Enter a local single-player world and run:
+    `/enchantment_core export <your_mod_id>`
+3.  **Update Your Workspace:** The command automatically binds your enchantments to the configuration registry, generates the `{ "config": {...}, "fallback": ... }` JSON structures, and places them in `enchantment_core/export/<your_mod_id>/enchantment/` inside your run directory.
+4.  **Overwrite:** Move those modified JSON files directly into your `common/src/main/generated/data/<your_mod_id>/enchantment/` directory, overwriting the static files.
+
+Your datapack is now perfectly formatted and fully bound to runtime configurations!
