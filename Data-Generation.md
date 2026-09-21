@@ -68,7 +68,7 @@ loom {
             name "Data Generation"
             vmArg "-Dfabric-api.datagen"
             vmArg "-Dfabric-api.datagen.output-dir=${project(":common").file("src/main/generated")}"
-            vmArg "-Dfabric-api.datagen.modid=enchantment_core" // Change to your mod id
+            vmArg "-Dfabric-api.datagen.modid=${mod_id}"
             runDir "build/datagen"
         }
     }
