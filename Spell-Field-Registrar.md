@@ -32,7 +32,7 @@ public class MySpellFieldAddons {
 
 ### Registering Shapes and Functions
 
-Similarly, you can register custom geometric shapes (e.g., Pyramids, Cylinders) or new mathematical falloff curves:
+Similarly, you can register custom geometric shapes or new mathematical falloff curves:
 
 ```java
 // Shapes
