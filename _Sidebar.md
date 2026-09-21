@@ -24,6 +24,9 @@
     * [Block Effects](block-effects)
     * [Volume Effects](volume-effects)
     * [Visual Effects](visual-effects)
+  * [Advanced Implementations](advanced-implementations)
+    * [Spell Field Anchor](spell-field-anchor)
+    * [Tooltip Formatter](tooltip-formatter)
 
 ### [API Reference](api-reference)
   * [Configurable Enchantments](configurable-enchantments)
