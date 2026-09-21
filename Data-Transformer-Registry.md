@@ -1,24 +1,16 @@
-The `DataTransformerRegistry` is the centralized engine that manages the bidirectional transformation of enchantment JSON data. When you run the `/enchantment_core import` or `export` commands, this registry dictates which JSON properties are wrapped dynamically and which are ignored.
+The `DataTransformerRegistry` is the centralized engine that manages the bidirectional transformation of enchantment JSON data. When you run the `/enchantment_core import` or `export` commands, this registry dictates which JSON properties are dynamically wrapped and which are ignored.
 
-If your mod introduces custom enchantment effects containing `LevelBasedValue` parameters, you **must** register those keys here so the import command knows to generate `Config Overhauled` wrappers for them.
+If your mod introduces custom enchantment effects containing `LevelBasedValue` parameters, those JSON keys **must** be registered here so the import command knows to wrap them.
 
-## Registering Effect Properties
+## Best Practices for Property Registration
 
-The most critical function for developers is `registerEffectProperty`. By default, Enchantment Core registers vanilla keys like `amount`, `damage`, and `chance`.
+While you can technically call `DataTransformerRegistry.registerEffectProperty("my_key")` anywhere during initialization, doing so loosely leads to disorganized code and missing keys.
 
-If you create a custom effect with a unique `LevelBasedValue` parameter (e.g., `"lifesteal_ratio": 0.5`), the import command will ignore it unless you explicitly register it.
+**The recommended best practice is to couple your transformer registrations directly to your Effect Component registration.** 
 
-```java
-import johnsmith.enchantmentcore.registry.DataTransformerRegistry;
+By defining a `LevelBasedKeyProvider` inside your custom effect record and processing it via a helper method during registry initialization, you ensure that every `LevelBasedValue` you define is automatically tracked by the transformer. 
 
-public class MyMod {
-    public static void init() {
-        // Tells the DFU parser to evaluate "lifesteal_ratio" and wrap it in a config object
-        DataTransformerRegistry.registerEffectProperty("lifesteal_ratio");
-        DataTransformerRegistry.registerEffectProperty("bonus_reach");
-    }
-}
-```
+*For a complete code example of this architecture, see the [Enchantment Effect Component Registry](enchantment-effect-component-registry) guide.*
 
 ## Exclusions
 
@@ -26,7 +18,7 @@ Sometimes you have JSON structures that coincidentally share names with register
 
 ### Type Exclusions
 
-Bypass transformation for an entire effect component based on its `type` identifier.
+Bypass transformation for an entire effect component based on its `type` identifier. This prevents the DataFixerUpper from crashing if a component uses strict primitive parsing instead of flexible codecs.
 
 ```java
 // Prevents any properties inside "minecraft:play_sound" from being dynamically wrapped
@@ -35,7 +27,7 @@ DataTransformerRegistry.registerTypeExclusion("minecraft:play_sound");
 
 ### Structural Exclusions
 
-Bypass transformation for a specific JSON structural node, isolating it during recursive tree traversal.
+Bypass transformation for a specific JSON structural node, isolating it during recursive tree traversal. This prevents the transformer from entering specific arrays or objects where key names might overlap with effect keys.
 
 ```java
 // Prevents the transformer from entering any "requirements" JSON object arrays
@@ -44,7 +36,7 @@ DataTransformerRegistry.registerStructuralExclusion("requirements");
 
 ## Custom Transformers
 
-For extreme edge-cases where primitive wrapping is insufficient, you can register a custom `Transformer` implementation to execute bespoke JSON mutation logic during the import/export phases.
+For extreme edge-cases where standard primitive wrapping is insufficient (e.g., composite objects like minimum/maximum costs), you can register a custom `Transformer` implementation to execute bespoke JSON mutation logic during the import/export phases.
 
 ```java
 DataTransformerRegistry.registerTransformer(new DataTransformerRegistry.Transformer() {
