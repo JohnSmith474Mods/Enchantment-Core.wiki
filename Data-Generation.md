@@ -201,10 +201,30 @@ This guarantees registry tags and items are evaluated only when the `BootstrapCo
 
 **`ExplosiveStrike.java` (Inside common project):**
 ```java
+package com.example.mod.datagen.enchantment;
+
+import johnsmith.enchantmentcore.enchantment.effect.ExplosionDefinition;
+import johnsmith.enchantmentcore.enchantment.effect.ExplosionEffect;
+import johnsmith.enchantmentcore.enchantment.value.PolynomialValue;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.entity.EquipmentSlotGroup;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
+import net.minecraft.world.item.enchantment.EnchantmentTarget;
+import net.minecraft.world.item.enchantment.LevelBasedValue;
+
+import java.util.Optional;
+import java.util.function.Function;
+
 public class ExplosiveStrike {
     // 1. Define the ResourceKey
     public static final ResourceKey<Enchantment> KEY = ResourceKey.create(
-            Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath("my_mod", "explosive_strike")
+            Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath("example_mod", "explosive_strike")
     );
 
     // 2. Build the baseline definition using a Function
