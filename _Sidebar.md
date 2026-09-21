@@ -12,7 +12,7 @@
     * [Debug](debug)
     * [Orphanage](Orphanage)
   * [Data Generation](data-generation)
-    * [Workspace Setup](data-generation#1:-workspace-setup-(single-source-of-truth))
+    * [Workspace Setup](data-generation#workspace-setup-(single-source-of-truth))
 
 ### [API Reference](api-reference)
   * [Configurable Enchantments](configurable-enchantments)
