@@ -26,7 +26,7 @@
     * [Visual Effects](visual-effects)
   * [Advanced Implementations](advanced-implementations)
     * [Spell Field Anchor](spell-field-anchor)
-    * [Tooltip Formatter](tooltip-formatter-registry)
+    * [Tooltip Formatting](tooltip-formatting)
 
 ### [API Reference](api-reference)
   * [Configurable Enchantments](configurable-enchantments)
