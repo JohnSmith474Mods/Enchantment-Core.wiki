@@ -21,6 +21,17 @@ The visual config handles UV manipulation automatically based on the `frame_coun
 
 If a simple 2D animated quad is insufficient for your spell (e.g., you want to render a complex rotating 3D crystal or a localized black hole shader), you can bypass the default renderer entirely using the `AnchorRendererRegistry`.
 
+### The Delegation Pipeline
+
+Because JSON files contain purely static data, Java rendering classes cannot be directly passed into an enchantment's `AnchorVisualConfig`. Instead, Enchantment Core uses a **delegation pattern** to bridge the gap between your data and your client-side rendering logic.
+
+In Minecraft, only one renderer can be registered per entity type. Enchantment Core registers a global `SpellFieldAnchorRenderer` to handle every spell field anchor. Every frame, this global renderer executes the following logic:
+
+1. **Check for a Model ID:** It asks the entity if a `model_id` string was provided in its JSON payload and synchronized to the client.
+2. **Lookup the Delegate:** If a `model_id` exists (e.g., `my_mod:crystal_anchor`), the global renderer queries the `AnchorRendererRegistry` for a mapped Java class.
+3. **Execute Custom Logic:** If it finds a registered `AnchorModelRenderer`, it skips the default 2D rendering and delegates the rendering matrix (`PoseStack`) over to the custom class.
+4. **Fallback:** If no `model_id` is defined, or the registry lookup fails, it falls back to rendering the 2D sprite defined in the `texture` property.
+
 ### 1. Defining the Target
 
 In your enchantment's JSON (or Datagen), supply a custom identifier to the `model_id` property of the `AnchorVisualConfig`:
@@ -76,5 +87,3 @@ public class MyModClient {
     }
 }
 ```
-
-When the `SpellFieldAnchorRenderer` processes an entity with your mapped `model_id`, it will immediately delegate the rendering matrix to your custom logic.
