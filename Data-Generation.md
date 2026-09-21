@@ -298,7 +298,7 @@ Run the Gradle task for your chosen driver platform to serialize the vanilla-com
 
 ---
 
-## Step 5: Injecting Configuration Wrappers
+## 5: Injecting Configuration Wrappers
 
 Because `Config Overhauled` dynamic wrappers require live property evaluation to ensure fallback integrity, **they cannot be injected natively during the headless Datagen phase**. The generated files from Step 4 are standard, static vanilla JSONs. 
 
