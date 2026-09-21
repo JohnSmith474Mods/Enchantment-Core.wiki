@@ -16,7 +16,7 @@
     * [Platform Drivers](data-generation#2-platform-drivers)
     * [Defining Enchantments](data-generation#3-defining-enchantments)
     * [Running Data Generation](data-generation#4-running-data-generation)
-    * [Injecting Configuration Wrappers](data-generation#step-5-injecting-configuration-wrappers)
+    * [Injecting Configuration Wrappers](data-generation#5-injecting-configuration-wrappers)
 
 ### [API Reference](api-reference)
   * [Configurable Enchantments](configurable-enchantments)
