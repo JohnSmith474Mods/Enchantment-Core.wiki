@@ -27,13 +27,33 @@ sourceSets {
 }
 
 artifacts {
-    // Expose directories to platform projects instead of a single jar
+    // Expose directory elements to platform projects
     commonJava sourceSets.main.java.sourceDirectories.elements
     commonResources sourceSets.main.resources.sourceDirectories.elements
 }
 ```
 
-### 1.2 Platform Drivers
+### 1.2 Multiloader Dependency Fix
+Due to strict type enforcement in Gradle 8+, the multiloader script needs explicit file collections for the common dependencies. 
+
+In your `buildSrc/src/main/groovy/multiloader-loader.gradle`, update the `dependencies` block:
+```groovy
+dependencies {
+    compileOnly(project(':common')) {
+        capabilities {
+            requireCapability "$group:$mod_id"
+        }
+    }
+    // Extract source directories into explicit file collections
+    commonJava files(project(":common").sourceSets.main.java.srcDirs)
+    commonResources files(project(":common").sourceSets.main.resources.srcDirs)
+}
+```
+
+---
+
+## Step 2: Platform Drivers
+
 You only need to run the datagen task from one platform, but you can configure all of them to support it. 
 
 <details>
@@ -48,7 +68,7 @@ loom {
             name "Data Generation"
             vmArg "-Dfabric-api.datagen"
             vmArg "-Dfabric-api.datagen.output-dir=${project(":common").file("src/main/generated")}"
-            vmArg "-Dfabric-api.datagen.modid=my_mod_id" // Change to your mod id
+            vmArg "-Dfabric-api.datagen.modid=enchantment_core" // Change to your mod id
             runDir "build/datagen"
         }
     }
@@ -84,7 +104,7 @@ public class FabricDatagenEntrypoint implements DataGeneratorEntrypoint {
 
     @Override
     public void buildRegistry(RegistrySetBuilder registryBuilder) {
-        registryBuilder.add(Registries.ENCHANTMENT, EnchantmentEntriesProvider::bootstrap);
+        registryBuilder.add(Registries.ENCHANTMENT, EnchantmentRegistryBootstrap::bootstrap);
     }
 }
 ```
@@ -117,7 +137,7 @@ public class NeoForgeDatagenEntrypoint {
         DataGenerator generator = event.getGenerator();
         PackOutput output = generator.getPackOutput();
         RegistrySetBuilder builder = new RegistrySetBuilder()
-                .add(Registries.ENCHANTMENT, EnchantmentEntriesProvider::bootstrap);
+                .add(Registries.ENCHANTMENT, EnchantmentRegistryBootstrap::bootstrap);
 
         generator.addProvider(
                 event.includeServer(),
@@ -158,7 +178,7 @@ public class ForgeDatagenEntrypoint {
         DataGenerator generator = event.getGenerator();
         PackOutput output = generator.getPackOutput();
         RegistrySetBuilder builder = new RegistrySetBuilder()
-                .add(Registries.ENCHANTMENT, EnchantmentEntriesProvider::bootstrap);
+                .add(Registries.ENCHANTMENT, EnchantmentRegistryBootstrap::bootstrap);
 
         generator.addProvider(
                 event.includeServer(),
@@ -173,11 +193,11 @@ public class ForgeDatagenEntrypoint {
 
 ---
 
-## Step 2: Defining Enchantments (The Scalable Way)
+## Step 3: Defining Enchantments (Clean Architecture)
 
-If you put all your enchantment logic in the central provider, the class will quickly become an unmanageable monolith. Instead, encapsulate each enchantment in its own class using static properties and Java `Function`s.
+If you put all your enchantment logic in a single provider class, it will quickly become an unmanageable monolith. Instead, encapsulate each enchantment in its own class using static properties and Java `Function`s.
 
-This guarantees registry tags and items are evaluated only when the `BootstrapContext` is ready.
+This guarantees registry tags and items are evaluated only when the `BootstrapContext` is actually ready and provided by the datagenerator.
 
 **`ExplosiveStrike.java` (Inside common project):**
 ```java
@@ -220,9 +240,9 @@ public class ExplosiveStrike {
 
 Now, your central bootstrap class remains incredibly clean. You simply mass-register your modular enchantments:
 
-**`EnchantmentEntriesProvider.java`:**
+**`EnchantmentRegistryBootstrap.java`:**
 ```java
-public class EnchantmentEntriesProvider {
+public class EnchantmentRegistryBootstrap {
     public static void bootstrap(BootstrapContext<Enchantment> context) {
         context.register(ExplosiveStrike.KEY, ExplosiveStrike.ENCHANTMENT.apply(context));
         // context.register(OtherEnchant.KEY, OtherEnchant.ENCHANTMENT.apply(context));
@@ -232,7 +252,7 @@ public class EnchantmentEntriesProvider {
 
 ---
 
-## Step 3: Running Data Generation
+## Step 4: Running Data Generation
 
 Run the Gradle task for your chosen driver platform to serialize the vanilla-compliant JSON files into your `common/src/main/generated/` folder.
 
@@ -242,16 +262,16 @@ Run the Gradle task for your chosen driver platform to serialize the vanilla-com
 
 ---
 
-## Step 4: Injecting Configuration Wrappers
+## Step 5: Injecting Configuration Wrappers
 
-Because `Config Overhauled` dynamic wrappers require live property evaluation to ensure fallback integrity, **they cannot be injected natively during the headless Datagen phase**. The generated files from Step 3 are standard, static vanilla JSONs. 
+Because `Config Overhauled` dynamic wrappers require live property evaluation to ensure fallback integrity, **they cannot be injected natively during the headless Datagen phase**. The generated files from Step 4 are standard, static vanilla JSONs. 
 
 To make your enchantments configurable, you will use Enchantment Core's in-game bulk processor.
 
 1.  **Launch the Game:** Run the standard Minecraft client environment with your mod installed.
 2.  **Execute the Export Command:** Enter a local single-player world and run:
     `/enchantment_core export <your_mod_id>`
-3.  **Update Your Workspace:** The command automatically binds your enchantments to the configuration registry, generates the `{ "config": {...}, "fallback": ... }` JSON structures, and places them in `enchantment_core/export/<your_mod_id>/enchantment/` inside your run directory.
+3.  **Update Your Workspace:** The command automatically maps your enchantments through the `DataTransformerRegistry`, generates the `{ "config": {...}, "fallback": ... }` JSON structures, and places them in `enchantment_core/export/<your_mod_id>/enchantment/` inside your run directory.
 4.  **Overwrite:** Move those modified JSON files directly into your `common/src/main/generated/data/<your_mod_id>/enchantment/` directory, overwriting the static files.
 
 Your datapack is now perfectly formatted and fully bound to runtime configurations!
