@@ -30,7 +30,7 @@
     * [Custom Effect Component Integration](custom-effect-component-integration)
     * [Custom Value Integration](custom-value-integration)
     * [Tooltip Formatting](tooltip-formatting)
-  * [Registries & API Integration](registries-api-integration)
+  * [Registries & API Integration](registries--api-integration)
     * [Data Transformer Registry](data-transformer-registry)
     * [Value Importer Registry](value-importer-registry)
     * [Value Exporter Registry](value-exporter-registry)
