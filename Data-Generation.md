@@ -298,16 +298,18 @@ Run the Gradle task for your chosen driver platform to serialize the vanilla-com
 
 ---
 
-## 5: Injecting Configuration Wrappers
+## Step 5: Injecting Configuration Wrappers
 
 Because `Config Overhauled` dynamic wrappers require live property evaluation to ensure fallback integrity, **they cannot be injected natively during the headless Datagen phase**. The generated files from Step 4 are standard, static vanilla JSONs. 
 
 To make your enchantments configurable, you will use Enchantment Core's in-game bulk processor.
 
+0.  **Prepare the Data:** Move your generated static enchantments from the `generated` folder into your mod's primary `data` folder (e.g., `src/main/resources/data/`). This ensures the game actively loads them when you boot up the client.
 1.  **Launch the Game:** Run the standard Minecraft client environment with your mod installed.
-2.  **Execute the Export Command:** Enter a local single-player world and run:
-    `/enchantment_core export <your_mod_id>`
-3.  **Update Your Workspace:** The command automatically maps your enchantments through the `DataTransformerRegistry`, generates the `{ "config": {...}, "fallback": ... }` JSON structures, and places them in `enchantment_core/export/<your_mod_id>/enchantment/` inside your run directory.
-4.  **Overwrite:** Move those modified JSON files directly into your `common/src/main/generated/data/<your_mod_id>/enchantment/` directory, overwriting the static files.
+2.  **Execute the Import Command:** Enter a local single-player world and run the import command to map your enchantments to your configuration registry:
+    `/enchantment_core import <source_namespace> <target_namespace>`
+    *Note: Replace `<source_namespace>` with your mod's namespace. The `<target_namespace>` specifies where the properties will be bound and **MUST** possess a registered `ConfigManager` via Config Overhauled.*
+3.  **Update Your Workspace:** The command automatically maps your enchantments through the `DataTransformerRegistry`, injects the `{ "config": {...}, "fallback": ... }` JSON structures, and places the modified files in `enchantment_core/import/<source_namespace>/enchantment/` inside your run directory.
+4.  **Overwrite:** Move those modified JSON files directly into your `common/src/main/generated/data/<source_namespace>/enchantment/` directory, overwriting the static files.
 
 Your datapack is now perfectly formatted and fully bound to runtime configurations!
