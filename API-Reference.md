@@ -13,5 +13,5 @@ Explore the extensive library of custom mathematical formulas and configuration-
 ### [Effect Components](effect-components)
 The core dictionary of operational payloads. This section catalogs the data-driven properties for:
 *   **[Server-Side Entity Effects](effect-components#Server-Side-Entity-Effects):** Advanced interactions such as targeted explosions, multi-jumps, and damage streaks.
-*   **Item-Based Components:** Mechanics governing tool/weapon behaviors like projectile homing, fluid walking, and auto-smelting.
+*   **[Item-Based Components](effect-components#Item-Based-Effect-Components):** Mechanics governing tool/weapon behaviors like projectile homing, fluid walking, and auto-smelting.
 *   **[The Spell Field API](spell-field):** The highly modular, spatial evaluation engine used to construct complex Area of Effect (AoE) topologies and volumetric spell logic natively in JSON.
