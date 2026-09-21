@@ -24,8 +24,9 @@
     * [Block Effects](block-effects)
     * [Volume Effects](volume-effects)
     * [Visual Effects](visual-effects)
+  * [Spell Field Anchor](spell-field-anchor)
   * [Advanced Implementations](advanced-implementations)
-    * [Spell Field Anchor](spell-field-anchor)
+    * [Custom Anchor Rendering](custom-anchor-rendering)
     * [Tooltip Formatting](tooltip-formatting)
 
 ### [API Reference](api-reference)
