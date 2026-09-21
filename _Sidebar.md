@@ -1,11 +1,11 @@
 ### [Home](home)
 
 ### [Player's Handbook](player's-handbook)
-  * [Resource Packs](resource-packs)
+  * [Resource Packs](built-in-resource-packs)
   * [Config](config)
-    * [General](general)
-    * [Enchantment](enchantment)
-    * [Client](client)
+    * [General](config#general)
+    * [Enchantment](config#enchantment)
+    * [Client](config#client)
 
 ### [Developer Documentation](developer-documentation)
   * [Config](config)
