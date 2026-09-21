@@ -271,6 +271,13 @@ Now, your central bootstrap class remains incredibly clean. You simply mass-regi
 
 **`EnchantmentRegistryBootstrap.java`:**
 ```java
+package com.example.mod.datagen;
+
+import johnsmith.enchantmentcore.datagen.enchantment.ExplosiveStrike;
+
+import net.minecraft.data.worldgen.BootstrapContext;
+import net.minecraft.world.item.enchantment.Enchantment;
+
 public class EnchantmentRegistryBootstrap {
     public static void bootstrap(BootstrapContext<Enchantment> context) {
         context.register(ExplosiveStrike.KEY, ExplosiveStrike.ENCHANTMENT.apply(context));
