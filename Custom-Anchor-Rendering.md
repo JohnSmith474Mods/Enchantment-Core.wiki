@@ -11,10 +11,11 @@ The visual config handles UV manipulation automatically based on the `frame_coun
 | Property | Type | Description |
 | :--- | :--- | :--- |
 | `texture` | `ResourceLocation` | The path to the texture sprite sheet (e.g., `my_mod:textures/entity/spell/magic_circle.png`). |
+| `model_id` | `ResourceLocation` | An optional identifier used to bypass standard 2D rendering in favor of custom 3D logic. |
 | `scale` | `Float` | The visual scaling multiplier for the quad. |
 | `frame_count` | `Integer` | The total number of animation frames in the vertical sprite sheet. |
 | `ticks_per_frame` | `Integer` | The duration each frame is displayed before advancing. |
-| `tint` | `Integer` | An RGB color tint applied across the entire quad (e.g., `0xFF0000` for red). |
+| `tint` | `Integer` | An RGB color tint applied across the entire quad. *(Note: If writing raw JSON, this must be a decimal integer, e.g., `16711680` for red. Hexadecimal like `0xFF0000` is only valid in Java datagen).* |
 
 ## Custom Model Rendering (3D Geometry)
 
@@ -37,6 +38,7 @@ Create a class that implements the `AnchorModelRenderer` functional interface. T
 
 ```java
 import johnsmith.enchantmentcore.api.client.render.AnchorModelRenderer;
+import johnsmith.enchantmentcore.api.entity.SpellFieldAnchor;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.world.entity.Entity;
@@ -44,7 +46,7 @@ import net.minecraft.world.entity.Entity;
 public class CrystalAnchorRenderer implements AnchorModelRenderer {
     @Override
     public void render(Entity entity, float entityYaw, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
-        // Retrieve standard parameters (scale, frames) if you want to utilize them
+        // Retrieve standard parameters (scale, frames, tint) if you want to utilize them
         float scale = ((SpellFieldAnchor) entity).getVisualScale();
 
         poseStack.pushPose();
@@ -59,7 +61,7 @@ public class CrystalAnchorRenderer implements AnchorModelRenderer {
 
 ### 3. Registering the Renderer
 
-Register your custom renderer during your client-side setup phase, binding it to the `model_id` you defined in your JSON data.
+Register your custom renderer during your client-side setup phase, binding it to the `model_id` you defined in your data.
 
 ```java
 import johnsmith.enchantmentcore.api.client.render.AnchorRendererRegistry;
