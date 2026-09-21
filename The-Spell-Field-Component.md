@@ -5,7 +5,7 @@ To utilize the Spell Field API, you attach the root `enchantment_core:spell_fiel
 When the enchantment trigger condition is met (e.g., `minecraft:post_attack`), the `SpellFieldComponent` executes the following sequence:
 
 1. **Epicenter Calculation:** The absolute center of the spell field is established. By default, this is the position of the target entity, offset vertically by half of its bounding box height.
-2. **Volume Aggregation:** The component iterates through its defined `volumes`. For each volume, it calculates the global bounding box (`AABB`) and the active mathematical `topology`.
+2. **Volume Aggregation:** The component iterates through its defined `volumes`. For each volume, it calculates the global bounding box (`AABB`) and the active mathematical `topology`. If an explicit shape is omitted from the volume definition, the API will attempt to automatically fit the bounding box to the topology's maximum limits.
 3. **Target Scanning:**
     * **Entities:** The server scans the world within the calculated bounding boxes for alive entities. For each entity found, the topology evaluates a scalar multiplier (0.0 to 1.0) based on the entity's exact position.
     * **Blocks:** If block effects are configured, the server iterates through every block coordinate within the bounding boxes, calculating a scalar for each block center.
@@ -31,7 +31,7 @@ The root component accepts five optional lists:
 }
 ```
 
-*   `volumes` (Required): Defines the geometric bounds of the field.
+*   `volumes` (Required): Defines the geometric bounds of the field. While the list itself must be present, the internal properties of a volume (`shape`, `offset`, `topology`) are entirely optional.
 *   `entity_effects`: Logic applied to captured entities.
 *   `block_effects`: Logic applied to captured block coordinates.
 *   `volume_effects`: Logic executed globally (e.g., random explosions).
