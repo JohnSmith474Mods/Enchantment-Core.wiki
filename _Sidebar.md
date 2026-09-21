@@ -9,8 +9,8 @@
 
 ### [Developer Documentation](developer-documentation)
   * [Config](config)
-    * [Debug](debug)
-    * [Orphanage](Orphanage)
+    * [Debug](config#debug-&-spell-field-renderer)
+    * [Orphanage](config#orphanage)
   * [Data Generation](data-generation)
     * [Workspace Setup](data-generation#1-workspace-setup)
     * [Platform Drivers](data-generation#2-platform-drivers)
