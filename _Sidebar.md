@@ -1,7 +1,7 @@
 ### [Home](home)
 
 ### [Player's Handbook](player's-handbook)
-  * [Resource Packs](Built‐In-Resource-Packs)
+  * [Built‐In Resource Packs](Built‐In-Resource-Packs)
   * [Config](config)
     * [General](config#general)
     * [Enchantment](config#enchantment)
