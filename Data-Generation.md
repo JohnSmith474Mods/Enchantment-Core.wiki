@@ -6,7 +6,7 @@ This guide covers how to set up a unified datagen pipeline, construct enchantmen
 
 ---
 
-## 1: Workspace Setup (Single Source of Truth)
+## 1: Workspace Setup
 
 The strategy is to write all Data Providers using vanilla APIs inside the `common` project, execute the Data Generator using your preferred loader platform as the "driver," and route the output back into a shared `generated` folder within `common`.
 
@@ -193,7 +193,7 @@ public class ForgeDatagenEntrypoint {
 
 ---
 
-## 3: Defining Enchantments (Clean Architecture)
+## 3: Defining Enchantments
 
 If you put all your enchantment logic in a single provider class, it will quickly become an unmanageable monolith. Instead, encapsulate each enchantment in its own class using static properties and Java `Function`s.
 
