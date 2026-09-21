@@ -16,3 +16,11 @@ This section covers how to establish a **Single Source of Truth** for a multi-lo
 ### [Spell Fields](spell-fields)
 The definitive guide to the **Spell Field API**. This system abstracts complex Area of Effect (AoE) logic, spatial mathematics, and multi-target evaluation into a declarative JSON structure. 
 Explore how to define spatial [Volumes and Topologies](volumes-&-topologies), and discover the extensive libraries of modular [Entity](entity-effects), [Block](block-effects), [Volume](volume-effects), and [Visual](visual-effects) effects that you can piece together to create anything from simple explosions to localized black holes and healing auras.
+
+### [Spell Field Anchors](spell-field-anchors)
+Learn how to decouple your spell fields from instant, single-tick execution. This section explains the `SpellFieldAnchorEntity`, the invisible backbone used to create lingering Areas of Effect. Discover how to configure precise temporal lifecycles, including activation delays, tick rates, and oscillating active/rest phases for complex pulsing magic.
+
+### [Advanced Implementations](advanced-implementations)
+Dive into the developer-facing Java registries designed for deep client-side customization.
+*   **[Custom Anchor Rendering](custom-anchor-rendering):** Learn the delegation pipeline used to bypass default 2D sprites and attach complex 3D geometry or custom shaders to your spell field anchors.
+*   **[Tooltip Formatting](tooltip-formatting):** Bypass rigid vanilla tooltip limitations. Use the `TooltipFormatterRegistry` to intercept, rewrite, and format enchantment tooltips to support custom lore and RPG-style progression visuals.
