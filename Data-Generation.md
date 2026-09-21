@@ -6,7 +6,7 @@ This guide covers how to set up a unified datagen pipeline, construct enchantmen
 
 ---
 
-## Step 1: Workspace Setup (Single Source of Truth)
+## 1: Workspace Setup (Single Source of Truth)
 
 The strategy is to write all Data Providers using vanilla APIs inside the `common` project, execute the Data Generator using your preferred loader platform as the "driver," and route the output back into a shared `generated` folder within `common`.
 
@@ -52,7 +52,7 @@ dependencies {
 
 ---
 
-## Step 2: Platform Drivers
+## 2: Platform Drivers
 
 You only need to run the datagen task from one platform, but you can configure all of them to support it. 
 
@@ -193,7 +193,7 @@ public class ForgeDatagenEntrypoint {
 
 ---
 
-## Step 3: Defining Enchantments (Clean Architecture)
+## 3: Defining Enchantments (Clean Architecture)
 
 If you put all your enchantment logic in a single provider class, it will quickly become an unmanageable monolith. Instead, encapsulate each enchantment in its own class using static properties and Java `Function`s.
 
@@ -252,7 +252,7 @@ public class EnchantmentRegistryBootstrap {
 
 ---
 
-## Step 4: Running Data Generation
+## 4: Running Data Generation
 
 Run the Gradle task for your chosen driver platform to serialize the vanilla-compliant JSON files into your `common/src/main/generated/` folder.
 
@@ -262,7 +262,7 @@ Run the Gradle task for your chosen driver platform to serialize the vanilla-com
 
 ---
 
-## Step 5: Injecting Configuration Wrappers
+## 5: Injecting Configuration Wrappers
 
 Because `Config Overhauled` dynamic wrappers require live property evaluation to ensure fallback integrity, **they cannot be injected natively during the headless Datagen phase**. The generated files from Step 4 are standard, static vanilla JSONs. 
 
