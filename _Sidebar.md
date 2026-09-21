@@ -9,7 +9,7 @@
 
 ### [Developer Documentation](developer-documentation)
   * [Config](config)
-    * [Debug](config#debug-&-spell-field-renderer)
+    * [Debug](config#debug-spell-field-renderer)
     * [Orphanage](config#the-orphanage)
   * [Data Generation](data-generation)
     * [Workspace Setup](data-generation#1-workspace-setup)
