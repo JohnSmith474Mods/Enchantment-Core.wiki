@@ -38,6 +38,4 @@
     * [Data Transformer Registry](data-transformer-registry)
     * [Value Importer Registry](value-importer-registry)
     * [Value Exporter Registry](value-exporter-registry)
-    * [Enchantment Effect Component Registry](enchantment-effect-component-registry)
-    * [Enchantment Value Registry](enchantment-value-registry)
     * [Spell Field Registrar](spell-field-registrar)
