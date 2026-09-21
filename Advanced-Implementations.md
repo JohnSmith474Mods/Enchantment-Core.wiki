@@ -1,4 +1,4 @@
-Welcome to the Advanced Implementations chapter. While the vast majority of Enchantment Core's power lies in its declarative, data-driven JSON systems, true mod compatibility and complex behaviors often require diving back into Java. 
+While the vast majority of Enchantment Core's power lies in its declarative, data-driven JSON systems, true mod compatibility and complex behaviors often require diving back into Java. 
 
 This section covers the developer-facing Java registries and pipelines designed for deep customization, allowing you to seamlessly hook your own custom logic, visuals, and math into the core ecosystem.
 
