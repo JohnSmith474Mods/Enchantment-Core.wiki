@@ -17,6 +17,13 @@
     * [Defining Enchantments](data-generation#3-defining-enchantments)
     * [Running Data Generation](data-generation#4-running-data-generation)
     * [Injecting Configuration Wrappers](data-generation#5-injecting-configuration-wrappers)
+  * [Spell Fields](spell-fields)
+    * [The Spell Field Component](the-spell-field-component)
+    * [Volumes & Topologies](volumes--topologies)
+    * [Entity Effects](entity-effects)
+    * [Block Effects](block-effects)
+    * [Volume Effects](volume-effects)
+    * [Visual Effects](visual-effects)
 
 ### [API Reference](api-reference)
   * [Configurable Enchantments](configurable-enchantments)
