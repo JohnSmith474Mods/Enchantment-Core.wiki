@@ -27,6 +27,7 @@
   * [Spell Field Anchors](spell-field-anchors)
   * [Advanced Implementations](advanced-implementations)
     * [Custom Anchor Rendering](custom-anchor-rendering)
+    * [Custom Effect Component Integration](custom-effect-component-integration)
     * [Tooltip Formatting](tooltip-formatting)
 
 ### [API Reference](api-reference)
