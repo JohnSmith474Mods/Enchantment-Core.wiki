@@ -1,6 +1,6 @@
 The `EnchantmentCore` configuration registry includes specific categories designed to assist developers and modpack creators in debugging complex data-driven mechanics and handling missing dependencies gracefully.
 
-This document covers the **Orphanage** and **Debug** configuration categories.
+This document covers the **Debug** and **Orphanage** configuration categories.
 
 ---
 
