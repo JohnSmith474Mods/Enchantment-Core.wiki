@@ -4,13 +4,13 @@ The `SpellFieldRegistrar` is a specialized registration utility designed to safe
 
 ## Registration Usage
 
-Instead of accessing the Vanilla registries directly, you utilize the static helper methods provided by the `SpellFieldRegistrar`. These methods accept a `BiConsumer` allowing you to dictate exactly where the codec maps while the registrar handles the background key extraction.
+Instead of accessing the dynamic Spell Field registries directly, you utilize the static helper methods provided by the `SpellFieldRegistrar`. These methods accept a `BiConsumer`, allowing you to dictate exactly where the codec maps while the registrar handles the background key extraction.
 
 ### Registering Custom Effects
 
-If you write a custom `SpellFieldBlockEffect` (or Entity/Volume/Visual effect), register it using `registerEffects`. 
+If you write a custom `SpellFieldBlockEffect` (or Entity/Volume/Visual effect), use `registerEffects`. 
 
-The registrar automatically detects if your effect defines a `LevelBasedKeyProvider` and pushes the properties to the transformer.
+If your effect provides a `LevelBasedKeyProvider` interface, the registrar automatically pushes your properties to the transformer.
 
 ```java
 import johnsmith.enchantmentcore.registry.SpellFieldRegistrar;
@@ -23,8 +23,8 @@ public class MySpellFieldAddons {
             Registry.register(EnchantmentCoreRegistries.SPELL_FIELD_EFFECTS.get(), id, codec);
         });
         
-        // Example logic within the registrar call:
-        // registerEffect(registrar, "my_mod:transmute_water", CustomWaterEffect.CODEC, CustomWaterEffect.KEY_PROVIDER);
+        // Example execution inside the registrar:
+        // registerEffect(registrar, CustomWaterEffect.KEY, CustomWaterEffect.CODEC, CustomWaterEffect.KEY_PROVIDER);
     }
 }
 ```
@@ -32,7 +32,7 @@ public class MySpellFieldAddons {
 
 ### Registering Shapes and Functions
 
-Similarly, you can register custom geometric shapes or new mathematical falloff curves:
+Similarly, you can register custom geometric shapes (e.g., Pyramids, Cylinders) or new mathematical falloff curves:
 
 ```java
 // Shapes
@@ -46,4 +46,4 @@ SpellFieldRegistrar.registerFunctions((id, codec) -> {
 });
 ```
 
-By strictly utilizing the `SpellFieldRegistrar`, your custom Spell Field modules gain the exact same level of data-driven configurability as the core library features.
+By strictly utilizing the `SpellFieldRegistrar` and `KEY_PROVIDER` architecture, your custom Spell Field modules gain the exact same level of data-driven configurability as the core library features.
