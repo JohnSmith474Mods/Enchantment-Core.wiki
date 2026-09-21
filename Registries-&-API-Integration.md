@@ -1,4 +1,4 @@
-Welcome to the Registries & API Integration chapter. While Enchantment Core provides a vast library of built-in components and mathematical formulas, true mod compatibility requires the ability to extend these systems with your own custom logic.
+While Enchantment Core provides a vast library of built-in components and mathematical formulas, true mod compatibility requires the ability to extend these systems with your own custom logic.
 
 This section covers the specialized Java registries that Enchantment Core exposes, allowing you to hook directly into the data-transformation pipeline and the modular Spell Field engine. 
 
