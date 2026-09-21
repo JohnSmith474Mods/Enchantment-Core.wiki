@@ -1,33 +1,43 @@
+# Value Importer Registry
 
+The `ValueImporterRegistry` manages the forward transformation of static `LevelBasedValue` JSON nodes into dynamic, configuration-bound structures during the `/enchantment_core import` command phase.
 
-Manages the interception of static `LevelBasedValue` JSON nodes and coordinates their transformation into dynamic configuration-bound structures during the import command phase.
+If your mod introduces entirely custom `LevelBasedValue` formulas (e.g., `my_mod:sine_wave`) and you want those formulas to become configurable via `Config Overhauled`, you must register a custom importer.
 
-## Interfaces
+## The Codec Importer
 
-| Interface | Description |
-| :--- | :--- |
-| `ValueImporter` | Executes the structural mutation generating the config-bound wrapper block via `importFrom`. |
-| `CodecImporter<S, T>` | Executes the DataFixerUpper state transfer populating a dynamically-typed class with standard vanilla configuration properties via `importFrom`. |
+The most reliable way to register an importer is by using `ValueImporterRegistry.bindCodecs()`. This method takes your static formula's Codec, your dynamic formula's Codec, and a translation interface, automatically generating the JSON logic.
 
-## Core Operations
+### Example: Making a Custom Math Curve Configurable
 
-| Method | Description |
-| :--- | :--- |
-| `register` | Registers a structural wrapper generation routine for a specific JSON type definition. |
-| `get` | Retrieves the structural mapping procedure bound to a definition. |
-| `bindCodecs` | Binds a generic transformation procedure through the native DataFixerUpper codec evaluation system. |
-| `buildConfigObject` | Constructs the required layout definitions for the `"config"` JSON block. |
-| `importLevelBasedValue` | Intercepts a JSON element designated for a specific target node and routes its evaluation through the mapped wrapping algorithm. |
+Assume you have a `SineWaveValue` (static) and a `ConfigurableSineWaveValue` (dynamic).
 
-## Default Mappings
+```java
+import johnsmith.enchantmentcore.registry.ValueImporterRegistry;
+import johnsmith.enchantmentcore.api.config.ConfigReference;
+import johnsmith.configoverhauled.api.data.ConfigDescription;
+import java.util.Optional;
 
-Initializes with bindings to transform standard vanilla `LevelBasedValue` types into configurable equivalents and perform recursive extraction on nested components:
+public class MyModImporters {
+    public static void init() {
+        ValueImporterRegistry.register("my_mod:sine_wave", ValueImporterRegistry.bindCodecs(
+            SineWaveValue.CODEC, 
+            ConfigurableSineWaveValue.CODEC, 
+            "my_mod:configurable_sine_wave", 
+            (source, modId, group, prefix) -> {
+                // 'source' is the parsed static SineWaveValue object
+                // We construct the new dynamic object, binding its parameters to config references
+                
+                ConfigReference amplitudeRef = new ConfigReference(
+                    new ConfigDescription(modId, "enchantment", group, prefix + "_amplitude"), 
+                    Optional.empty()
+                );
+                
+                return new ConfigurableSineWaveValue(amplitudeRef, source.getDefaultAmplitude());
+            }
+        ));
+    }
+}
+```
 
-* `minecraft:constant` -> `enchantment_core:configurable_constant`
-* `minecraft:linear` -> `enchantment_core:configurable_linear`
-* `minecraft:levels_squared` -> `enchantment_core:configurable_levels_squared`
-* `minecraft:clamped` -> `enchantment_core:configurable_clamped`
-* `minecraft:fraction` -> Recurses on `numerator` and `denominator`
-* `minecraft:lookup` -> Recurses on `fallback`
-* `enchantment_core:negate` -> Recurses on `value`
-* `enchantment_core:probabilistic` -> Recurses on `chance`
+Whenever the `import` command encounters a `"type": "my_mod:sine_wave"` JSON block, it will automatically execute your lambda, converting it to `"type": "my_mod:configurable_sine_wave"` and pointing its properties to your mod's config menu.
