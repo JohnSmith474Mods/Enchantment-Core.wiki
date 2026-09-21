@@ -4,27 +4,6 @@ This document covers the **Orphanage** and **Debug** configuration categories.
 
 ---
 
-## The Orphanage
-
-The Orphanage is a failsafe mechanism implemented via the `OrphanHandler` interface. It protects datapacks and servers from catastrophic failure when a dynamic configuration wrapper points to a missing dependency.
-
-### How it Works
-When a datapack utilizes a `Config Overhauled` wrapper that targets a `mod_id` which is currently unloaded or lacks a registered `ConfigManager` (and no valid fallback is defined), the system intervenes:
-
-1. **Adoption:** The `Orphanage` catches the unresolvable `ConfigDescription`.
-2. **Remapping:** It automatically recreates and exposes the missing property within `EnchantmentCore`'s own configuration menu under the `orphans` category.
-3. **Structure:** The adopted property preserves its original namespace mapping to prevent collisions, structured as:
-   `enchantment_core:orphans.<original_mod_id>.<original_category>.<original_group>.<original_property>`
-
-### In-Game Notifications
-To ensure server administrators and developers are aware of missing dependencies, the Orphanage features an alert system:
-* When an orphaned property is adopted, an error is immediately printed to the server console.
-* Players logging in with operator privileges (**Permission Level 2+**) will receive a customized chat alert notifying them of the adopted properties.
-* On integrated servers (single-player/LAN), this alert includes a clickable component to instantly copy the absolute path of the `logs` directory to the clipboard.
-* **Accessibility:** The colors of this alert (text and clickable link) can be customized by the client under the `client -> accessibility` configuration group (`alert_color` and `log_directory_link_color`).
-
----
-
 ## Debug & Spell Field Renderer
 
 The `debug` category, specifically the `renderer` group, contains client-side properties used to visualize the complex mathematical bounds and topologies of the **Spell Field API**. 
@@ -61,3 +40,24 @@ The debug renderer provides extensive color customization to help differentiate 
 * `field_point_low_color` (ARGB): The color of volumetric grid points where the calculated topology multiplier is at minimum strength (0.0).
 * `vector_stem_color` (ARGB): The color of the directional vector stems (e.g., impulse paths).
 * `vector_tip_color` (ARGB): The color of the directional vector arrowheads.
+
+---
+
+## The Orphanage
+
+The Orphanage is a failsafe mechanism implemented via the `OrphanHandler` interface. It protects datapacks and servers from catastrophic failure when a dynamic configuration wrapper points to a missing dependency.
+
+### How it Works
+When a datapack utilizes a `Config Overhauled` wrapper that targets a `mod_id` which is currently unloaded or lacks a registered `ConfigManager` (and no valid fallback is defined), the system intervenes:
+
+1. **Adoption:** The `Orphanage` catches the unresolvable `ConfigDescription`.
+2. **Remapping:** It automatically recreates and exposes the missing property within `EnchantmentCore`'s own configuration menu under the `orphans` category.
+3. **Structure:** The adopted property preserves its original namespace mapping to prevent collisions, structured as:
+   `enchantment_core:orphans.<original_mod_id>.<original_category>.<original_group>.<original_property>`
+
+### In-Game Notifications
+To ensure server administrators and developers are aware of missing dependencies, the Orphanage features an alert system:
+* When an orphaned property is adopted, an error is immediately printed to the server console.
+* Players logging in with operator privileges (**Permission Level 2+**) will receive a customized chat alert notifying them of the adopted properties.
+* On integrated servers (single-player/LAN), this alert includes a clickable component to instantly copy the absolute path of the `logs` directory to the clipboard.
+* **Accessibility:** The colors of this alert (text and clickable link) can be customized by the client under the `client -> accessibility` configuration group (`alert_color` and `log_directory_link_color`).
