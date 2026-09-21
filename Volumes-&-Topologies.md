@@ -6,7 +6,7 @@ Before understanding volumes, it is crucial to understand `SpatialVector`. A `Sp
 1. **Absolute Cartesian Coordinates** (`x`, `y`, `z`): Standard global world offsets.
 2. **Relative Orientational Coordinates** (`forward`, `up`, `right`): Local offsets based on the caster's line of sight and rotation.
 
-*Example: Setting `forward: 5.0` will shift the epicenter 5 blocks in whatever direction the player is currently looking.*
+*Example: Setting `forward: 5.0` will shift the epicenter 5 blocks in whatever direction the caster is currently looking.*
 
 ## Shapes (Hard Boundaries)
 
