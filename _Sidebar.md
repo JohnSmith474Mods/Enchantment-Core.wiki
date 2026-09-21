@@ -19,7 +19,7 @@
     * [Injecting Configuration Wrappers](data-generation#5-injecting-configuration-wrappers)
   * [Spell Fields](spell-fields)
     * [The Spell Field Component](the-spell-field-component)
-    * [Volumes & Topologies](volumes--topologies)
+    * [Volumes & Topologies](volumes-&-topologies)
     * [Entity Effects](entity-effects)
     * [Block Effects](block-effects)
     * [Volume Effects](volume-effects)
