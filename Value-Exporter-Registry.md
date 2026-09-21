@@ -1,28 +1,31 @@
-Manages the reverse transformation of dynamic, configurable `LevelBasedValue` objects back into static vanilla JSON representations during the data pack export sequence.
+The `ValueExporterRegistry` is the inverse of the Importer Registry. It manages the reverse transformation of dynamic, configurable `LevelBasedValue` objects back into standard, static vanilla JSON structures during the `/enchantment_core export` command phase.
 
-## Interfaces
+If you registered a dynamic value codec (e.g., `my_mod:configurable_sine_wave`), you must provide an exporter so modpack creators can safely strip your configurations out and flatten the datapack.
 
-| Interface | Description |
-| :--- | :--- |
-| `ValueExporter` | Reverts the configurable JSON object wrapper back into a stripped static primitive or standard schema via `exportFrom`. |
-| `CodecExporter<S, T>` | Reconstructs static vanilla instances from parsed dynamic source instances during the DataFixerUpper evaluation stage. |
+## The Codec Exporter
 
-## Core Operations
+Like the importer, you utilize `ValueExporterRegistry.bindCodecs()` to bridge the dynamic and static states seamlessly.
 
-| Method | Description |
-| :--- | :--- |
-| `register` | Registers a structural un-wrapping procedure mapped to a configurable type identifier. |
-| `get` | Retrieves the assigned `ValueExporter` for a specific custom format. |
-| `bindCodecs` | Constructs a generic exporter by parsing the source JSON through a dynamic codec and encoding the stripped structure back through a vanilla codec. |
-| `exportLevelBasedValue` | Evaluates a targeted JSON element and un-wraps its contents into a standard static format, executing recursive extraction on nested components like fractions, lookups, and probabilistic values. |
+### Example: Flattening a Custom Configurable Curve
 
-## Default Mappings
+```java
+import johnsmith.enchantmentcore.registry.ValueExporterRegistry;
 
-The registry initializes with bindings to reverse the custom mathematical functions back to their vanilla `LevelBasedValue` counterparts where applicable, or strips the `configurable_` prefix from library-specific functions:
+public class MyModExporters {
+    public static void init() {
+        ValueExporterRegistry.register("my_mod:configurable_sine_wave", ValueExporterRegistry.bindCodecs(
+            ConfigurableSineWaveValue.CODEC, 
+            SineWaveValue.CODEC, 
+            "my_mod:sine_wave", 
+            (source) -> {
+                // 'source' is the dynamically configured object.
+                // We extract its hardcoded default/fallback properties to construct a static version.
+                
+                return new SineWaveValue(source.getDefaultAmplitude());
+            }
+        ));
+    }
+}
+```
 
-*   `enchantment_core:configurable_constant` -> `minecraft:constant`
-*   `enchantment_core:configurable_linear` -> `minecraft:linear`
-*   `enchantment_core:configurable_levels_squared` -> `minecraft:levels_squared`
-*   `enchantment_core:configurable_diminishing_returns` -> `enchantment_core:diminishing_returns`
-*   `enchantment_core:configurable_polynomial` -> `enchantment_core:polynomial`
-*   `enchantment_core:configurable_clamped` -> `minecraft:clamped`
+When the `export` command runs, any `"type": "my_mod:configurable_sine_wave"` blocks will be cleanly reverted to `"type": "my_mod:sine_wave"` using the fallback defaults defined within the config wrappers.
