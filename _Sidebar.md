@@ -13,6 +13,10 @@
     * [Orphanage](Orphanage)
   * [Data Generation](data-generation)
     * [Workspace Setup](data-generation#workspace-setup-(single-source-of-truth))
+    * [Platform Drivers](data-generation#platform-drivers)
+    * [Defining Enchantments](data-generation#defining-enchantments-(clean-architecture))
+    * [Running Data Generation](data-generation#running-data-deneration)
+    * [Injecting Configuration Wrappers](data-generation#injecting-configuration-wrappers)
 
 ### [API Reference](api-reference)
   * [Configurable Enchantments](configurable-enchantments)
