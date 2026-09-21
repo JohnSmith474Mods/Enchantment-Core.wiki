@@ -10,7 +10,7 @@ While you can technically call `DataTransformerRegistry.registerEffectProperty("
 
 By defining a `LevelBasedKeyProvider` inside your custom effect record and processing it via a helper method during registry initialization, you ensure that every `LevelBasedValue` you define is automatically tracked by the transformer. 
 
-*For a complete code example of this architecture, see the [Enchantment Effect Component Registry](enchantment-effect-component-registry) guide.*
+*For a complete code example of this architecture, see the [Custom Effect Component Integration](custom-effect-component-integration) guide.*
 
 ## Exclusions
 
