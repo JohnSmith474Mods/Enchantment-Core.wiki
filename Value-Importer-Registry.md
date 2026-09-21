@@ -1,5 +1,3 @@
-# Value Importer Registry
-
 The `ValueImporterRegistry` manages the forward transformation of static `LevelBasedValue` JSON nodes into dynamic, configuration-bound structures during the `/enchantment_core import` command phase.
 
 If your mod introduces entirely custom `LevelBasedValue` formulas (e.g., `my_mod:sine_wave`) and you want those formulas to become configurable via `Config Overhauled`, you must register a custom importer.
