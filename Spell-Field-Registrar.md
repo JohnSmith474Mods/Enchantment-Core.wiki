@@ -1,32 +1,49 @@
-Centralized registration utility for binding spell field implementations to their identifier codecs. Evaluates keys required by the `DataTransformerRegistry` to guarantee dynamically generated configurations map correctly.
+The Spell Field API is entirely modular, allowing you to create custom `SpellFieldShape` geometries, `DistanceScalingFunction` mathematics, and operational `SpellFieldEffect`s (Block, Entity, Volume, or Visual).
 
-## Core Operations
+The `SpellFieldRegistrar` is a specialized registration utility designed to safely bind these components to their internal dispatch codecs while guaranteeing that any dynamic JSON keys they introduce are properly logged with the `DataTransformerRegistry`.
 
-| Method | Description |
-| :--- | :--- |
-| `registerFunctions` | Feeds valid distance scaling function codecs into the provided registrar block. |
-| `registerShapes` | Feeds valid geometric shape codecs into the registrar block and dispatches dynamic keys to the `DataTransformerRegistry`. |
-| `registerEffects` | Feeds valid spell field operational effects into the registrar block and dispatches dynamic keys to the `DataTransformerRegistry`. |
+## Registration Usage
 
-## Registered Components
+Instead of accessing the Vanilla registries directly, you utilize the static helper methods provided by the `SpellFieldRegistrar`. These methods accept a `BiConsumer` allowing you to dictate exactly where the codec maps while the registrar handles the background key extraction.
 
-### Distance Scaling Functions
-* `constant`
-* `linear`
-* `polynomial`
-* `exponential`
-* `logarithmic`
-* `sigmoid`
+### Registering Custom Effects
 
-### Geometric Shapes
-* `cube`
-* `cuboid`
-* `deep_cuboid`
-* `wide_cuboid`
+If you write a custom `SpellFieldBlockEffect` (or Entity/Volume/Visual effect), register it using `registerEffects`. 
 
-### Operational Effects
-* **Audio:** `play_sound_volume`, `play_sound_entity`, `play_sound_block`.
-* **Block:** `break_block`, `ignite_block`, `place_block`, `place_temporary_block`, `temporary_transmute_block`, `transmute_block`.
-* **Entity:** `absolute_stasis`, `air_supply`, `apply_potion`, `clear_effects`, `damage_entity`, `disarm`, `extinguish`, `heal`, `ignite`, `impulse`, `orbit`, `random_teleport`, `reset_lifetime`, `summon_entity`, `summon_lingering_potion`.
-* **Visual:** `ambient_field_visual`, `burst_block_visual`, `burst_entity_visual`, `vector_field_visual`.
-* **Volume:** `explode`, `lightning_strike`, `surface_hazard`.
+The registrar automatically detects if your effect defines a `LevelBasedKeyProvider` and pushes the properties to the transformer.
+
+```java
+import johnsmith.enchantmentcore.registry.SpellFieldRegistrar;
+import johnsmith.enchantmentcore.registry.EnchantmentCoreRegistries;
+import net.minecraft.core.Registry;
+
+public class MySpellFieldAddons {
+    public static void init() {
+        SpellFieldRegistrar.registerEffects((id, codec) -> {
+            Registry.register(EnchantmentCoreRegistries.SPELL_FIELD_EFFECTS.get(), id, codec);
+        });
+        
+        // Example logic within the registrar call:
+        // registerEffect(registrar, "my_mod:transmute_water", CustomWaterEffect.CODEC, CustomWaterEffect.KEY_PROVIDER);
+    }
+}
+```
+*(Note: Because the Spell Field API uses its own custom registries wrapped by EnchantmentCore, you map them using the suppliers found in `EnchantmentCoreRegistries`.)*
+
+### Registering Shapes and Functions
+
+Similarly, you can register custom geometric shapes (e.g., Pyramids, Cylinders) or new mathematical falloff curves:
+
+```java
+// Shapes
+SpellFieldRegistrar.registerShapes((id, codec) -> {
+    Registry.register(EnchantmentCoreRegistries.SPELL_FIELD_SHAPES.get(), id, codec);
+});
+
+// Distance Scaling Functions
+SpellFieldRegistrar.registerFunctions((id, codec) -> {
+    Registry.register(EnchantmentCoreRegistries.DISTANCE_SCALING_FUNCTIONS.get(), id, codec);
+});
+```
+
+By strictly utilizing the `SpellFieldRegistrar`, your custom Spell Field modules gain the exact same level of data-driven configurability as the core library features.
