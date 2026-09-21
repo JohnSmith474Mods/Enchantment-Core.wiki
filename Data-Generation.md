@@ -204,26 +204,35 @@ This guarantees registry tags and items are evaluated only when the `BootstrapCo
 public class ExplosiveStrike {
     // 1. Define the ResourceKey
     public static final ResourceKey<Enchantment> KEY = ResourceKey.create(
-            Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath(Constants.MOD_ID, "explosive_strike")
+            Registries.ENCHANTMENT, ResourceLocation.fromNamespaceAndPath("my_mod", "explosive_strike")
     );
 
     // 2. Build the baseline definition using a Function
     public static final Function<BootstrapContext<Enchantment>, Enchantment.EnchantmentDefinition> DEFINITION = (context) -> 
             Enchantment.definition(
                     context.lookup(Registries.ITEM).getOrThrow(ItemTags.SWORD_ENCHANTABLE),
-                    2, 5,
-                    Enchantment.dynamicCost(10, 5),
-                    Enchantment.dynamicCost(30, 5),
-                    4, EquipmentSlotGroup.MAINHAND
+                    2, // Weight
+                    5, // Max Level (This will be our fallback value later)
+                    Enchantment.dynamicCost(10, 5), // Min cost
+                    Enchantment.dynamicCost(30, 5), // Max cost
+                    4, // Anvil cost
+                    EquipmentSlotGroup.MAINHAND
             );
 
     // 3. Construct the EnchantmentCore specific payload
     public static final ExplosionEffect EFFECT = new ExplosionEffect(
             LevelBasedValue.constant(1.0f),
+            // 3.1 Construct the custom effect payload
             new ExplosionDefinition(
+                    // 3.1.1 Construct a LevelBasedValue
                     new PolynomialValue(1.5f, 1.2f, 0.0f, 0.0f),
-                    false, true, ExplosionDefinition.ExplosionInteraction.NONE,
-                    Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty()
+                    false, // createFire
+                    true,  // damageEntities
+                    ExplosionDefinition.ExplosionInteraction.NONE,
+                    Optional.empty(), // Immune filter
+                    Optional.empty(), // Default small particles
+                    Optional.empty(), // Default large particles
+                    Optional.empty()  // Default sound
             )
     );
 
