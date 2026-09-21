@@ -28,6 +28,7 @@
   * [Advanced Implementations](advanced-implementations)
     * [Custom Anchor Rendering](custom-anchor-rendering)
     * [Custom Effect Component Integration](custom-effect-component-integration)
+    * [Custom Value Integration](custom-value-integration)
     * [Tooltip Formatting](tooltip-formatting)
 
 ### [API Reference](api-reference)
