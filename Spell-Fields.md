@@ -1,5 +1,3 @@
-# Spell Fields
-
 The **Spell Field API** is a powerful, data-driven engine within `EnchantmentCore` designed to handle complex Area of Effect (AoE) mechanics, spatial mathematics, and multi-target evaluation. 
 
 In standard vanilla Minecraft, enchantment effects are typically restricted to single-target interactions (e.g., Attacker hits Victim). If you want an enchantment to affect everything within a 5-block radius, apply a force based on distance, and render a ring of particles, you would traditionally need to write complex Java logic. 
