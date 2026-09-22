@@ -16,7 +16,8 @@ Defines a configuration target and an optional fallback. Resolves the active tar
 **Type 1: Direct Definition**
 Define the reference directly using the properties of a [`ConfigDescription`](https://github.com/JohnSmith474Mods/Config-Overhauled/wiki/API-Reference).
 
-Template (Direct):
+<details><summary><b>Template (Direct)</b></summary>
+
 ```json
 {
   "mod_id": "example_mod",
@@ -26,6 +27,8 @@ Template (Direct):
 }
 ```
 
+</details>
+
 **Type 2: Fallback Definition**
 Defines a primary target, falling back to a secondary target if the primary mod is not loaded.
 
@@ -34,7 +37,8 @@ Defines a primary target, falling back to a secondary target if the primary mod 
 | `try_config` | [`ConfigDescription`](https://github.com/JohnSmith474Mods/Config-Overhauled/wiki/API-Reference) | Yes | - | The primary configuration target to attempt loading. |
 | `else_config`| [`ConfigDescription`](https://github.com/JohnSmith474Mods/Config-Overhauled/wiki/API-Reference) | Yes | - | The fallback configuration target if the primary mod is missing. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 private static final Codec<ConfigReference> TRY_ELSE_CODEC = RecordCodecBuilder.create(instance -> instance.group(
         ConfigDescription.CODEC.fieldOf("try_config").forGetter(ConfigReference::target),
@@ -51,7 +55,10 @@ public static final Codec<ConfigReference> CODEC = Codec.either(ConfigDescriptio
         );
 ```
 
-Template (Fallback):
+</details>
+
+<details><summary><b>Template (Fallback)</b></summary>
+
 ```json
 {
   "try_config": {
@@ -69,6 +76,8 @@ Template (Fallback):
 }
 ```
 
+</details>
+
 ---
 
 ## Standard Value Codecs
@@ -83,7 +92,8 @@ Calculates a total value based on an arithmetic progression where the increment 
 | `decrement` | `Float` | Yes | - | The amount by which the value added is reduced for each subsequent level. |
 | `minimum` | `Float` | Yes | - | The floor value. The added value per level will never drop below this amount. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<DiminishingReturnsValue> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         Codec.FLOAT.fieldOf("base").forGetter(DiminishingReturnsValue::base),
@@ -92,7 +102,10 @@ public static final MapCodec<DiminishingReturnsValue> CODEC = RecordCodecBuilder
 ).apply(instance, DiminishingReturnsValue::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:diminishing_returns",
@@ -101,6 +114,8 @@ Template:
   "minimum": 1.0
 }
 ```
+
+</details>
 
 ### `polynomial`
 
@@ -113,7 +128,8 @@ Calculates a final value using a generalized polynomial function: `value = offse
 | `offset` | `Float` | No | `0.0` | A constant value added to the final result. |
 | `level_offset` | `Float` | No | `0.0` | A constant value added to the enchantment level before the power calculation. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<PolynomialValue> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         Codec.FLOAT.optionalFieldOf("scale", 1.0f).forGetter(PolynomialValue::scale),
@@ -123,7 +139,10 @@ public static final MapCodec<PolynomialValue> CODEC = RecordCodecBuilder.mapCode
 ).apply(instance, PolynomialValue::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:polynomial",
@@ -134,6 +153,8 @@ Template:
 }
 ```
 
+</details>
+
 ### `probabilistic`
 
 Calculates the success or failure of a probabilistic event based on an inner chance provider, returning `0.0` for success and `1.0` for failure. Intended for boolean outcome mechanics (like ammo usage).
@@ -142,20 +163,26 @@ Calculates the success or failure of a probabilistic event based on an inner cha
 | :--- | :--- | :--- | :--- | :--- |
 | `chance` | `LevelBasedValue` | Yes | - | An inner value determining the probability (0.0 to 1.0) of a successful outcome. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<ProbabilisticValue> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         LevelBasedValue.CODEC.fieldOf("chance").forGetter(ProbabilisticValue::chance)
 ).apply(instance, ProbabilisticValue::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:probabilistic",
   "chance": 0.5
 }
 ```
+
+</details>
 
 ### `negative`
 
@@ -165,20 +192,26 @@ Calculates the negative additive inverse of the value returned by an inner value
 | :--- | :--- | :--- | :--- | :--- |
 | `value` | `LevelBasedValue` | Yes | - | The inner value whose calculated result will be negated. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<NegateValue> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         LevelBasedValue.CODEC.fieldOf("value").forGetter(NegateValue::input)
 ).apply(instance, NegateValue::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:negative",
   "value": 5.0
 }
 ```
+
+</details>
 
 ---
 
@@ -196,7 +229,8 @@ A dynamic delegation codec that executes entirely different `LevelBasedValue` lo
 | `cases` | `Map<String, LevelBasedValue>` | Yes | - | A map of stringified config states mapped to their respective value logic. |
 | `fallback` | `LevelBasedValue` | Yes | - | The logic executed if the config property is invalid, missing, or unmatched. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<ConfigAwareValue> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         ConfigDescription.CODEC.fieldOf("config").forGetter(val -> val.target),
@@ -205,7 +239,10 @@ public static final MapCodec<ConfigAwareValue> CODEC = RecordCodecBuilder.mapCod
 ).apply(instance, ConfigAwareValue::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:config_aware",
@@ -223,6 +260,8 @@ Template:
 }
 ```
 
+</details>
+
 ### `configurable_constant`
 
 Fetches a flat float value from the configuration registry.
@@ -234,7 +273,8 @@ Fetches a flat float value from the configuration registry.
 | `min` | `Float` | No | `-MAX_VALUE` | The absolute lowest permitted value bounds. |
 | `max` | `Float` | No | `MAX_VALUE` | The absolute highest permitted value bounds. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<ConfigurableConstantValue> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         ConfigReference.CODEC.fieldOf("config").forGetter(ConfigurableConstantValue::reference),
@@ -244,7 +284,10 @@ public static final MapCodec<ConfigurableConstantValue> CODEC = RecordCodecBuild
 ).apply(instance, ConfigurableConstantValue::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:configurable_constant",
@@ -260,6 +303,8 @@ Template:
 }
 ```
 
+</details>
+
 ### `configurable_clamped`
 
 Wraps a standard `LevelBasedValue` but bounds the final calculated output between dynamic configurable minimum and maximum thresholds.
@@ -272,7 +317,8 @@ Wraps a standard `LevelBasedValue` but bounds the final calculated output betwee
 | `max_config` | [`ConfigReference`](#configreference) | Yes | - | The config property dictating the clamp ceiling. |
 | `max_default` | `Float` | Yes | - | Fallback default for the maximum bound. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<ConfigurableClampedValue> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         LevelBasedValue.CODEC.fieldOf("value").forGetter(ConfigurableClampedValue::value),
@@ -283,7 +329,10 @@ public static final MapCodec<ConfigurableClampedValue> CODEC = RecordCodecBuilde
 ).apply(instance, ConfigurableClampedValue::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:configurable_clamped",
@@ -305,6 +354,8 @@ Template:
 }
 ```
 
+</details>
+
 ### `configurable_diminishing_returns`
 
 A configurable implementation of the `diminishing_returns` logic, pulling its structural parameters from external config definitions.
@@ -318,7 +369,8 @@ A configurable implementation of the `diminishing_returns` logic, pulling its st
 | `minimum_config` | [`ConfigReference`](#configreference) | Yes | - | Config reference dictating the lowest allowed addition per level. |
 | `minimum_default` | `Float` | Yes | - | Fallback minimum amount. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<ConfigurableDiminishingReturnsValue> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         ConfigReference.CODEC.fieldOf("base_config").forGetter(ConfigurableDiminishingReturnsValue::baseReference),
@@ -330,7 +382,10 @@ public static final MapCodec<ConfigurableDiminishingReturnsValue> CODEC = Record
 ).apply(instance, ConfigurableDiminishingReturnsValue::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:configurable_diminishing_returns",
@@ -358,6 +413,8 @@ Template:
 }
 ```
 
+</details>
+
 ### `configurable_levels_squared`
 
 Returns `(level^2) + added_constant`, where the added constant is bound to a configuration property.
@@ -369,7 +426,8 @@ Returns `(level^2) + added_constant`, where the added constant is bound to a con
 | `min` | `Float` | No | `-MAX_VALUE` | Absolute lower bound for the added constant. |
 | `max` | `Float` | No | `MAX_VALUE` | Absolute upper bound for the added constant. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<ConfigurableLevelsSquaredValue> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         ConfigReference.CODEC.fieldOf("config").forGetter(ConfigurableLevelsSquaredValue::reference),
@@ -379,7 +437,10 @@ public static final MapCodec<ConfigurableLevelsSquaredValue> CODEC = RecordCodec
 ).apply(instance, ConfigurableLevelsSquaredValue::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:configurable_levels_squared",
@@ -394,6 +455,8 @@ Template:
   "max": 10.0
 }
 ```
+
+</details>
 
 ### `configurable_linear`
 
@@ -410,7 +473,8 @@ A linear multiplier (`base + per_level * (level - 1)`) fully bound to configurat
 | `per_level_min` | `Float` | No | `-MAX_VALUE` | Absolute lower limit for the per-level multiplier. |
 | `per_level_max` | `Float` | No | `MAX_VALUE` | Absolute upper limit for the per-level multiplier. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<ConfigurableLinearValue> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         ConfigReference.CODEC.fieldOf("base_config").forGetter(ConfigurableLinearValue::baseReference),
@@ -424,7 +488,10 @@ public static final MapCodec<ConfigurableLinearValue> CODEC = RecordCodecBuilder
 ).apply(instance, ConfigurableLinearValue::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:configurable_linear",
@@ -449,6 +516,8 @@ Template:
 }
 ```
 
+</details>
+
 ### `configurable_polynomial`
 
 A configurable implementation of the `polynomial` value logic.
@@ -464,7 +533,8 @@ A configurable implementation of the `polynomial` value logic.
 | `level_offset_config`| [`ConfigReference`](#configreference) | Yes | - | Config dictating the offset added to the raw enchantment level. |
 | `level_offset_default`| `Float` | Yes | - | Fallback default for the level offset. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<ConfigurablePolynomialValue> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         ConfigReference.CODEC.fieldOf("scale_config").forGetter(ConfigurablePolynomialValue::scaleReference),
@@ -478,7 +548,10 @@ public static final MapCodec<ConfigurablePolynomialValue> CODEC = RecordCodecBui
 ).apply(instance, ConfigurablePolynomialValue::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:configurable_polynomial",
@@ -512,3 +585,5 @@ Template:
   "level_offset_default": -1.0
 }
 ```
+
+</details>
