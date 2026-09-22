@@ -6,14 +6,15 @@ The following JSON schemas define the Spell Field API. All scalar values utilize
 Defines the root evaluation pipeline for nested spatial effects.
 
 | Key              | Type                                                  | Required | Default | Description |
-|:-----------------|:------------------------------------------------------| :--- | :--- | :--- |
+| :--------------- | :---------------------------------------------------- | :--- | :--- | :--- |
 | `volumes`        | `List<`[`SpellFieldVolume`](#spellfieldvolume)`>`     | Yes | - | Array of spatial volumes defining the geometric bounds. |
 | `entity_effects` | `List<`[`SpellFieldEntityEffect`](#entity-effects)`>` | No | `[]` | Array of effects executed against entities within the active volumes. |
 | `block_effects`  | `List<`[`SpellFieldBlockEffect`](#block-effects)`>`   | No | `[]` | Array of effects executed against blocks within the active volumes. |
 | `volume_effects` | `List<`[`SpellFieldVolumeEffect`](#volume-effects)`>` | No | `[]` | Array of effects executed globally per evaluated volume. |
 | `visual_effects` | `List<`[`SpellFieldVisualEffect`](#visual-effects)`>` | No | `[]` | Array of visual and particle effects rendered across the volume. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<SpellFieldComponent> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         SpellFieldVolume.CODEC.listOf().fieldOf(VOLUMES).forGetter(SpellFieldComponent::volumes),
@@ -24,7 +25,10 @@ public static final MapCodec<SpellFieldComponent> CODEC = RecordCodecBuilder.map
 ).apply(instance, SpellFieldComponent::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "effect": {
@@ -38,6 +42,8 @@ Template:
 }
 ```
 
+</details>
+
 ### `SpellFieldVolume`
 Defines an individual spatial boundary and its topology rules.
 
@@ -47,7 +53,8 @@ Defines an individual spatial boundary and its topology rules.
 | `offset` | [`SpatialVector`](#spatialvector) | No | `(0,0,0)` | Offset vector shifting the volume epicenter relative to the caster. |
 | `topology` | [`FieldTopology`](#fieldtopology) | No | - | Mathematical topology defining multiplier falloffs and active boundaries. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final Codec<SpellFieldVolume> CODEC = RecordCodecBuilder.create(instance -> instance.group(
         EnchantmentCoreRegistries.getSpellFieldShapeCodec().optionalFieldOf(SHAPE).forGetter(SpellFieldVolume::shape),
@@ -56,7 +63,10 @@ public static final Codec<SpellFieldVolume> CODEC = RecordCodecBuilder.create(in
 ).apply(instance, SpellFieldVolume::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "shape": {},
@@ -64,6 +74,8 @@ Template:
   "topology": {}
 }
 ```
+
+</details>
 
 ### `FieldTopology`
 Calculates field strength multipliers based on distance metrics from the origin.
@@ -80,7 +92,8 @@ Calculates field strength multipliers based on distance metrics from the origin.
 | `radial_scaling` | [`DistanceScalingFunction`](#distance-scaling-functions) | No | `constant` | Modifier calculating strength drop-off radially from the axis. |
 | `metric` | [`DistanceMetric`](#distancemetric)                      | No | `euclidean` | Mathematical algorithm evaluating the spatial distances. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final Codec<FieldTopology> CODEC = RecordCodecBuilder.create(instance -> instance.group(
         LevelBasedValue.CODEC.fieldOf(ORIGIN_RANGE).forGetter(FieldTopology::originRange),
@@ -95,7 +108,10 @@ public static final Codec<FieldTopology> CODEC = RecordCodecBuilder.create(insta
 ).apply(instance, FieldTopology::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "origin_range": 1.0,
@@ -109,6 +125,8 @@ Template:
   "metric": "euclidean"
 }
 ```
+
+</details>
 
 ## Common Objects
 
@@ -124,7 +142,8 @@ Represents a composite spatial translation offset integrating both absolute glob
 | `up` | `LevelBasedValue` | No | `0.0` | Entity-relative vertical offset aligned with the caster's up vector. |
 | `right` | `LevelBasedValue` | No | `0.0` | Entity-relative lateral offset aligned with the caster's horizontal plane. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final Codec<SpatialVector> CODEC = RecordCodecBuilder.create(instance -> instance.group(
         LevelBasedValue.CODEC.optionalFieldOf(X, LevelBasedValue.constant(0.0F)).forGetter(SpatialVector::x),
@@ -136,7 +155,10 @@ public static final Codec<SpatialVector> CODEC = RecordCodecBuilder.create(insta
 ).apply(instance, SpatialVector::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "x": 0.0,
@@ -148,6 +170,8 @@ Template:
 }
 ```
 
+</details>
+
 ### `TopologyEvaluator`
 Validates block modifications against topological probability scalars.
 
@@ -155,19 +179,25 @@ Validates block modifications against topological probability scalars.
 | :--- | :--- | :--- | :--- | :--- |
 | `threshold` | `LevelBasedValue` | No | - | Hard threshold requirement. Defaults to probabilistic RNG if absent. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final Codec<TopologyEvaluator> CODEC = RecordCodecBuilder.create(instance -> instance.group(
         LevelBasedValue.CODEC.optionalFieldOf(THRESHOLD).forGetter(TopologyEvaluator::threshold)
 ).apply(instance, TopologyEvaluator::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "threshold": 1.0
 }
 ```
+
+</details>
 
 ### `ProbabilityDistribution`
 Provides random coordinate sampling within defined volumes.
@@ -176,19 +206,25 @@ Provides random coordinate sampling within defined volumes.
 | :--- | :--- | :--- | :--- | :--- |
 | `sampling_attempts` | `Integer` | No | `20` | Maximum iterations executed to find a valid coordinate within the topology. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final Codec<ProbabilityDistribution> CODEC = RecordCodecBuilder.create(instance -> instance.group(
         Codec.INT.optionalFieldOf(SAMPLING_ATTEMPTS, 20).forGetter(ProbabilityDistribution::samplingAttempts)
 ).apply(instance, ProbabilityDistribution::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "sampling_attempts": 20
 }
 ```
+
+</details>
 
 ### `PotionPayload`
 Defines a specific mob effect application.
@@ -199,7 +235,8 @@ Defines a specific mob effect application.
 | `duration_ticks` | `LevelBasedValue` | Yes | - | Lifespan of the applied effect. |
 | `amplifier` | `LevelBasedValue` | Yes | - | Strength level of the applied effect. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final Codec<PotionPayload> CODEC = RecordCodecBuilder.create(instance -> instance.group(
         BuiltInRegistries.MOB_EFFECT.holderByNameCodec().fieldOf(EFFECT).forGetter(PotionPayload::effect),
@@ -208,7 +245,10 @@ public static final Codec<PotionPayload> CODEC = RecordCodecBuilder.create(insta
 ).apply(instance, PotionPayload::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "effect": "minecraft:poison",
@@ -216,6 +256,8 @@ Template:
   "amplifier": 0.0
 }
 ```
+
+</details>
 
 ---
 
@@ -225,7 +267,7 @@ Template:
 Defines the mathematical algorithm utilized to calculate spatial distance constraints within a topology.
 
 | Value | Description                                                                                                     |
-| :--- |:----------------------------------------------------------------------------------------------------------------|
+| :--- | :--------------------------------------------------------------------------------------------------------------- |
 | `euclidean` | Standard linear distance calculation ([L2 norm](https://en.wikipedia.org/wiki/Euclidean_space#Euclidean_norm)). |
 | `manhattan` | Grid-based distance calculation summing the absolute differences of Cartesian coordinates ([L1 norm](https://en.wikipedia.org/wiki/Taxicab_geometry)).        |
 
@@ -262,14 +304,18 @@ Returns a fixed multiplier regardless of distance.
 | :--- | :--- | :--- | :--- | :--- |
 | `value` | `Float` | No | `1.0` | Absolute multiplier applied to the topology strength. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<ConstantScalingFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         Codec.FLOAT.optionalFieldOf(VALUE, 1.0F).forGetter(ConstantScalingFunction::value)
 ).apply(instance, ConstantScalingFunction::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:constant",
@@ -277,22 +323,30 @@ Template:
 }
 ```
 
+</details>
+
 ### `linear`
 Returns a multiplier dropping linearly toward zero at the edge.
 
 Requires no properties.
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<LinearScalingFunction> CODEC = MapCodec.unit(new LinearScalingFunction());
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:linear"
 }
 ```
+
+</details>
 
 ### `polynomial`
 Returns a multiplier scaled by a polynomial curve.
@@ -301,20 +355,26 @@ Returns a multiplier scaled by a polynomial curve.
 | :--- | :--- | :--- | :--- | :--- |
 | `degree` | `Float` | No | `1.0` | Exponent applied to the normalized distance fraction. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<PolynomialScalingFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         Codec.FLOAT.optionalFieldOf(DEGREE, 1.0f).forGetter(PolynomialScalingFunction::degree)
 ).apply(instance, PolynomialScalingFunction::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:polynomial",
   "degree": 1.0
 }
 ```
+
+</details>
 
 ### `exponential`
 Returns an exponentially decaying multiplier.
@@ -323,20 +383,26 @@ Returns an exponentially decaying multiplier.
 | :--- | :--- | :--- | :--- | :--- |
 | `decay_rate` | `Float` | Yes | - | Coefficient controlling the exponential decay curve steepness. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<ExponentialScalingFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         Codec.FLOAT.fieldOf(DECAY_RATE).forGetter(ExponentialScalingFunction::decayRate)
 ).apply(instance, ExponentialScalingFunction::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:exponential",
   "decay_rate": 2.0
 }
 ```
+
+</details>
 
 ### `logarithmic`
 Returns a logarithmic falloff multiplier.
@@ -345,20 +411,26 @@ Returns a logarithmic falloff multiplier.
 | :--- | :--- | :--- | :--- | :--- |
 | `steepness` | `Float` | No | `1.0` | Multiplier controlling the logarithmic curve compression. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<LogarithmicScalingFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         Codec.FLOAT.optionalFieldOf(STEEPNESS, 1.0F).forGetter(LogarithmicScalingFunction::steepness)
 ).apply(instance, LogarithmicScalingFunction::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:logarithmic",
   "steepness": 1.0
 }
 ```
+
+</details>
 
 ### `sigmoid`
 Returns an S-curve multiplier crossing 50% power at the defined midpoint.
@@ -368,7 +440,8 @@ Returns an S-curve multiplier crossing 50% power at the defined midpoint.
 | `steepness` | `Float` | No | `1.0` | Multiplier controlling the gradient slope of the S-curve. |
 | `midpoint_ratio`| `Float` | No | `1.0` | Fractional coordinate (0.0 to 1.0) defining the 50% power intersection point. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<SigmoidScalingFunction> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         Codec.FLOAT.optionalFieldOf(STEEPNESS, 1.0f).forGetter(SigmoidScalingFunction::steepness),
@@ -376,7 +449,10 @@ public static final MapCodec<SigmoidScalingFunction> CODEC = RecordCodecBuilder.
 ).apply(instance, SigmoidScalingFunction::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:sigmoid",
@@ -384,6 +460,8 @@ Template:
   "midpoint_ratio": 1.0
 }
 ```
+
+</details>
 
 ---
 
@@ -396,20 +474,26 @@ Uniform box expanding equally in all axes.
 | :--- | :--- | :--- | :--- | :--- |
 | `radius` | `LevelBasedValue` | Yes | - | Extends the bounding box boundaries uniformly in all standard directions. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<CubeShape> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         LevelBasedValue.CODEC.fieldOf(RADIUS).forGetter(CubeShape::radius)
 ).apply(instance, CubeShape::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:cube",
   "radius": 5.0
 }
 ```
+
+</details>
 
 ### `cuboid`
 Box defining explicit bounds per axis.
@@ -420,7 +504,8 @@ Box defining explicit bounds per axis.
 | `y_radius` | `LevelBasedValue` | Yes | - | Extends the bounding box boundaries along the Y-axis. |
 | `z_radius` | `LevelBasedValue` | Yes | - | Extends the bounding box boundaries along the Z-axis. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<CuboidShape> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         LevelBasedValue.CODEC.fieldOf(X_RADIUS).forGetter(CuboidShape::xRadius),
@@ -429,7 +514,10 @@ public static final MapCodec<CuboidShape> CODEC = RecordCodecBuilder.mapCodec(in
 ).apply(instance, CuboidShape::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:cuboid",
@@ -439,6 +527,8 @@ Template:
 }
 ```
 
+</details>
+
 ### `deep_cuboid`
 Box projecting forward along the caster's look direction.
 
@@ -447,7 +537,8 @@ Box projecting forward along the caster's look direction.
 | `height_width_radius`| `LevelBasedValue` | Yes | - | Extends boundaries perpendicular to the look vector. |
 | `depth_radius` | `LevelBasedValue` | Yes | - | Extends boundaries parallel to the look vector. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<DeepCuboidShape> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         LevelBasedValue.CODEC.fieldOf(HEIGHT_WIDTH_RADIUS).forGetter(DeepCuboidShape::heightWidthRadius),
@@ -455,7 +546,10 @@ public static final MapCodec<DeepCuboidShape> CODEC = RecordCodecBuilder.mapCode
 ).apply(instance, DeepCuboidShape::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:deep_cuboid",
@@ -463,6 +557,8 @@ Template:
   "depth_radius": 5.0
 }
 ```
+
+</details>
 
 ### `wide_cuboid`
 Box extending laterally based on the caster's horizontal facing.
@@ -472,7 +568,8 @@ Box extending laterally based on the caster's horizontal facing.
 | `height_depth_radius`| `LevelBasedValue` | Yes | - | Extends boundaries vertically and parallel to the horizontal look vector. |
 | `width_radius` | `LevelBasedValue` | Yes | - | Extends boundaries perpendicular to the horizontal look vector. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<WideCuboidShape> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         LevelBasedValue.CODEC.fieldOf(HEIGHT_DEPTH_RADIUS).forGetter(WideCuboidShape::heightDepthRadius),
@@ -480,7 +577,10 @@ public static final MapCodec<WideCuboidShape> CODEC = RecordCodecBuilder.mapCode
 ).apply(instance, WideCuboidShape::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:wide_cuboid",
@@ -488,6 +588,8 @@ Template:
   "width_radius": 5.0
 }
 ```
+
+</details>
 
 ---
 
@@ -501,7 +603,8 @@ Destroys the targeted block.
 | `drop_resources` | `Boolean` | No | `true` | Determines whether the broken block drops its item entity equivalent. |
 | `evaluator` | [`TopologyEvaluator`](#topologyevaluator) | No | `PROBABILISTIC` | Validates execution against topological probability scalars. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<BreakBlockEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         Codec.BOOL.optionalFieldOf(DROP_RESOURCES, true).forGetter(BreakBlockEffect::dropResources),
@@ -509,7 +612,10 @@ public static final MapCodec<BreakBlockEffect> CODEC = RecordCodecBuilder.mapCod
 ).apply(instance, BreakBlockEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:break_block",
@@ -518,6 +624,8 @@ Template:
 }
 ```
 
+</details>
+
 ### `ignite_block`
 Spawns a fire block at the target location.
 
@@ -525,20 +633,26 @@ Spawns a fire block at the target location.
 | :--- | :--- | :--- | :--- | :--- |
 | `evaluator` | [`TopologyEvaluator`](#topologyevaluator) | No | `PROBABILISTIC` | Validates execution against topological probability scalars. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<IgniteBlockEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         TopologyEvaluator.CODEC.optionalFieldOf(EVALUATOR, TopologyEvaluator.PROBABILISTIC).forGetter(IgniteBlockEffect::evaluator)
 ).apply(instance, IgniteBlockEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:ignite_block",
   "evaluator": {}
 }
 ```
+
+</details>
 
 ### `place_block`
 Places a block permanently.
@@ -549,7 +663,8 @@ Places a block permanently.
 | `require_air` | `Boolean` | No | `true` | Prevents placement if the target block state cannot be replaced. |
 | `evaluator` | [`TopologyEvaluator`](#topologyevaluator) | No | `PROBABILISTIC` | Validates execution against topological probability scalars. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<PlaceBlockEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         BuiltInRegistries.BLOCK.byNameCodec().fieldOf(BLOCK).forGetter(PlaceBlockEffect::block),
@@ -558,7 +673,10 @@ public static final MapCodec<PlaceBlockEffect> CODEC = RecordCodecBuilder.mapCod
 ).apply(instance, PlaceBlockEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:place_block",
@@ -567,6 +685,8 @@ Template:
   "evaluator": {}
 }
 ```
+
+</details>
 
 ### `place_temporary_block`
 Places a block that degrades back to its original state.
@@ -580,7 +700,8 @@ Places a block that degrades back to its original state.
 | `restore_previous`| `Boolean` | No | `true` | Restores the exact prior block state upon expiry instead of air. |
 | `evaluator` | [`TopologyEvaluator`](#topologyevaluator) | No | `PROBABILISTIC` | Validates execution against topological probability scalars. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<PlaceTemporaryBlockEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         BuiltInRegistries.BLOCK.byNameCodec().fieldOf(BLOCK).forGetter(PlaceTemporaryBlockEffect::block),
@@ -592,7 +713,10 @@ public static final MapCodec<PlaceTemporaryBlockEffect> CODEC = RecordCodecBuild
 ).apply(instance, PlaceTemporaryBlockEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:place_temporary_block",
@@ -605,6 +729,8 @@ Template:
 }
 ```
 
+</details>
+
 ### `temporary_transmute_block`
 Converts specific blocks temporarily.
 
@@ -616,7 +742,8 @@ Converts specific blocks temporarily.
 | `decay_duration` | `LevelBasedValue` | No | `20.0` | Duration in ticks over which the block reverts to its original state. |
 | `evaluator` | [`TopologyEvaluator`](#topologyevaluator) | No | `PROBABILISTIC` | Validates execution against topological probability scalars. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<TemporaryTransmuteBlockEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         RegistryCodecs.homogeneousList(Registries.BLOCK).optionalFieldOf(TARGET_BLOCKS).forGetter(TemporaryTransmuteBlockEffect::targetBlocks),
@@ -627,7 +754,10 @@ public static final MapCodec<TemporaryTransmuteBlockEffect> CODEC = RecordCodecB
 ).apply(instance, TemporaryTransmuteBlockEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:temporary_transmute_block",
@@ -639,6 +769,8 @@ Template:
 }
 ```
 
+</details>
+
 ### `transmute_block`
 Converts specific blocks permanently.
 
@@ -648,7 +780,8 @@ Converts specific blocks permanently.
 | `replacement_block`| `Block` | Yes | - | The registry identifier of the transmuted state. |
 | `evaluator` | [`TopologyEvaluator`](#topologyevaluator) | No | `PROBABILISTIC` | Validates execution against topological probability scalars. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<TransmuteBlockEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         RegistryCodecs.homogeneousList(Registries.BLOCK).optionalFieldOf(TARGET_BLOCKS).forGetter(TransmuteBlockEffect::targetBlocks),
@@ -657,7 +790,10 @@ public static final MapCodec<TransmuteBlockEffect> CODEC = RecordCodecBuilder.ma
 ).apply(instance, TransmuteBlockEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:transmute_block",
@@ -666,6 +802,8 @@ Template:
   "evaluator": {}
 }
 ```
+
+</details>
 
 ### `burst_block`
 Spawns particles centered on the block.
@@ -677,7 +815,8 @@ Spawns particles centered on the block.
 | `speed` | `LevelBasedValue` | Yes | - | The velocity multiplier applied to the spawned particles. |
 | `evaluator` | [`TopologyEvaluator`](#topologyevaluator) | No | `PROBABILISTIC` | Validates execution against topological probability scalars. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<BurstBlockVisualEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         ParticleTypes.CODEC.fieldOf(PARTICLE).forGetter(BurstBlockVisualEffect::particle),
@@ -687,7 +826,10 @@ public static final MapCodec<BurstBlockVisualEffect> CODEC = RecordCodecBuilder.
 ).apply(instance, BurstBlockVisualEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:burst_block",
@@ -697,6 +839,8 @@ Template:
   "evaluator": {}
 }
 ```
+
+</details>
 
 ### `play_sound_block`
 Triggers an audio event at the block coordinates.
@@ -708,7 +852,8 @@ Triggers an audio event at the block coordinates.
 | `volume` | `LevelBasedValue` | No | `1.0` | The amplitude multiplier of the played sound. |
 | `pitch` | `LevelBasedValue` | No | `1.0` | The pitch modification applied to the audio event. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<PlaySoundBlockEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         BuiltInRegistries.SOUND_EVENT.holderByNameCodec().fieldOf(SOUND).forGetter(PlaySoundBlockEffect::sound),
@@ -718,7 +863,10 @@ public static final MapCodec<PlaySoundBlockEffect> CODEC = RecordCodecBuilder.ma
 ).apply(instance, PlaySoundBlockEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:play_sound_block",
@@ -728,6 +876,8 @@ Template:
   "pitch": 1.0
 }
 ```
+
+</details>
 
 ---
 
@@ -740,20 +890,26 @@ Nullifies delta movement and suspends fall damage.
 | :--- | :--- | :--- | :--- | :--- |
 | `entity_filter` | `ContextPredicate`| No | - | Evaluates the target entity against loot context parameters. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<AbsoluteStasisEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         ContextAwarePredicate.CODEC.optionalFieldOf("entity_filter").forGetter(AbsoluteStasisEffect::entityFilter)
 ).apply(instance, AbsoluteStasisEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:absolute_stasis",
   "entity_filter": {}
 }
 ```
+
+</details>
 
 ### `air_supply`
 Directly adds or subtracts oxygen ticks.
@@ -763,7 +919,8 @@ Directly adds or subtracts oxygen ticks.
 | `amount` | `LevelBasedValue` | Yes | - | Total oxygen ticks added or removed from the entity. |
 | `entity_filter` | `ContextPredicate`| No | - | Evaluates the target entity against loot context parameters. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<AirSupplyEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         LevelBasedValue.CODEC.fieldOf(AMOUNT).forGetter(AirSupplyEffect::amount),
@@ -771,7 +928,10 @@ public static final MapCodec<AirSupplyEffect> CODEC = RecordCodecBuilder.mapCode
 ).apply(instance, AirSupplyEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:air_supply",
@@ -779,6 +939,8 @@ Template:
   "entity_filter": {}
 }
 ```
+
+</details>
 
 ### `apply_potion`
 Afflicts the entity with defined mob effects.
@@ -788,7 +950,8 @@ Afflicts the entity with defined mob effects.
 | `potion_effects` | `List<`[`PotionPayload`](#potionpayload)`>`| Yes | - | Array defining the registry identifiers, durations, and amplifiers of effects. |
 | `entity_filter` | `ContextPredicate`| No | - | Evaluates the target entity against loot context parameters. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<ApplyPotionEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         PotionPayload.CODEC.listOf().fieldOf(POTION_EFFECTS).forGetter(ApplyPotionEffect::potionEffects),
@@ -796,7 +959,10 @@ public static final MapCodec<ApplyPotionEffect> CODEC = RecordCodecBuilder.mapCo
 ).apply(instance, ApplyPotionEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:apply_potion",
@@ -804,6 +970,8 @@ Template:
   "entity_filter": {}
 }
 ```
+
+</details>
 
 ### `clear_effects`
 Subtracts duration from all active mob effects.
@@ -813,7 +981,8 @@ Subtracts duration from all active mob effects.
 | `duration_reduction`| `LevelBasedValue` | Yes | - | Absolute tick value removed from the duration of all active effects. |
 | `entity_filter` | `ContextPredicate`| No | - | Evaluates the target entity against loot context parameters. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<ClearEffectsEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         LevelBasedValue.CODEC.fieldOf(DURATION_REDUCTION).forGetter(ClearEffectsEffect::durationReduction),
@@ -821,7 +990,10 @@ public static final MapCodec<ClearEffectsEffect> CODEC = RecordCodecBuilder.mapC
 ).apply(instance, ClearEffectsEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:clear_effects",
@@ -829,6 +1001,8 @@ Template:
   "entity_filter": {}
 }
 ```
+
+</details>
 
 ### `damage_entity`
 Inflicts absolute damage via a specific damage type.
@@ -839,7 +1013,8 @@ Inflicts absolute damage via a specific damage type.
 | `amount` | `LevelBasedValue` | Yes | - | Total absolute damage points inflicted. |
 | `entity_filter` | `ContextPredicate`| No | - | Evaluates the target entity against loot context parameters. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<DamageEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         ResourceKey.codec(Registries.DAMAGE_TYPE).fieldOf(DAMAGE_TYPE).forGetter(DamageEffect::damageType),
@@ -848,7 +1023,10 @@ public static final MapCodec<DamageEffect> CODEC = RecordCodecBuilder.mapCodec(i
 ).apply(instance, DamageEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:damage_entity",
@@ -857,6 +1035,8 @@ Template:
   "entity_filter": {}
 }
 ```
+
+</details>
 
 ### `disarm`
 Forces the entity to drop equipped gear.
@@ -867,7 +1047,8 @@ Forces the entity to drop equipped gear.
 | `slots` | `List<EquipmentSlot>`| Yes | - | Array of valid equipment slots targeted for removal. |
 | `entity_filter` | `ContextPredicate`| No | - | Evaluates the target entity against loot context parameters. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<DisarmEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         LevelBasedValue.CODEC.fieldOf(DROP_CHANCE).forGetter(DisarmEffect::dropChance),
@@ -876,7 +1057,10 @@ public static final MapCodec<DisarmEffect> CODEC = RecordCodecBuilder.mapCodec(i
 ).apply(instance, DisarmEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:disarm",
@@ -886,6 +1070,8 @@ Template:
 }
 ```
 
+</details>
+
 ### `extinguish`
 Subtracts duration from active fire ticks.
 
@@ -894,7 +1080,8 @@ Subtracts duration from active fire ticks.
 | `tick_reduction` | `LevelBasedValue` | Yes | - | Absolute ticks removed from the entity's active fire timer. |
 | `entity_filter` | `ContextPredicate`| No | - | Evaluates the target entity against loot context parameters. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<ExtinguishEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         LevelBasedValue.CODEC.fieldOf(TICK_REDUCTION).forGetter(ExtinguishEffect::tickReduction),
@@ -902,7 +1089,10 @@ public static final MapCodec<ExtinguishEffect> CODEC = RecordCodecBuilder.mapCod
 ).apply(instance, ExtinguishEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:extinguish",
@@ -910,6 +1100,8 @@ Template:
   "entity_filter": {}
 }
 ```
+
+</details>
 
 ### `heal`
 Restores raw health points.
@@ -919,7 +1111,8 @@ Restores raw health points.
 | `amount` | `LevelBasedValue` | Yes | - | Total absolute health points restored. |
 | `entity_filter` | `ContextPredicate`| No | - | Evaluates the target entity against loot context parameters. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<HealEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         LevelBasedValue.CODEC.fieldOf(AMOUNT).forGetter(HealEffect::amount),
@@ -927,7 +1120,10 @@ public static final MapCodec<HealEffect> CODEC = RecordCodecBuilder.mapCodec(ins
 ).apply(instance, HealEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:heal",
@@ -935,6 +1131,8 @@ Template:
   "entity_filter": {}
 }
 ```
+
+</details>
 
 ### `ignite`
 Inflicts fire for a specific duration.
@@ -944,7 +1142,8 @@ Inflicts fire for a specific duration.
 | `duration_seconds`| `LevelBasedValue` | Yes | - | Sets the target entity on fire for the specified time in seconds. |
 | `entity_filter` | `ContextPredicate`| No | - | Evaluates the target entity against loot context parameters. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<IgniteEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         LevelBasedValue.CODEC.fieldOf(DURATION_SECONDS).forGetter(IgniteEffect::durationSeconds),
@@ -952,7 +1151,10 @@ public static final MapCodec<IgniteEffect> CODEC = RecordCodecBuilder.mapCodec(i
 ).apply(instance, IgniteEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:ignite",
@@ -960,6 +1162,8 @@ Template:
   "entity_filter": {}
 }
 ```
+
+</details>
 
 ### `impulse`
 Applies kinetic velocity along a designated axis.
@@ -970,7 +1174,8 @@ Applies kinetic velocity along a designated axis.
 | `direction` | [`FieldAxis`](#fieldaxis) | No | `radial` | Vector logic determining the impulse heading relative to the epicenter. |
 | `entity_filter` | `ContextPredicate`| No | - | Evaluates the target entity against loot context parameters. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<ImpulseEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         LevelBasedValue.CODEC.fieldOf(STRENGTH).forGetter(ImpulseEffect::strength),
@@ -979,7 +1184,10 @@ public static final MapCodec<ImpulseEffect> CODEC = RecordCodecBuilder.mapCodec(
 ).apply(instance, ImpulseEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:impulse",
@@ -988,6 +1196,8 @@ Template:
   "entity_filter": {}
 }
 ```
+
+</details>
 
 ### `orbit`
 Locks the entity into a structured gravitational orbit.
@@ -1003,7 +1213,8 @@ Locks the entity into a structured gravitational orbit.
 | `rotation_direction`| [`RotationDirection`](#rotationdirection)                | No | `any` | Determines whether the orbit flows clockwise, counter-clockwise, or splits based on entity ID. |
 | `entity_filter` | `ContextPredicate`                                       | No | - | Evaluates the target entity against loot context parameters. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<OrbitEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         LevelBasedValue.CODEC.fieldOf(ATTRACTION_STRENGTH).forGetter(OrbitEffect::attractionStrength),
@@ -1017,7 +1228,10 @@ public static final MapCodec<OrbitEffect> CODEC = RecordCodecBuilder.mapCodec(in
 ).apply(instance, OrbitEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:orbit",
@@ -1032,6 +1246,8 @@ Template:
 }
 ```
 
+</details>
+
 ### `random_teleport`
 Relocates the entity blindly within a radius.
 
@@ -1040,7 +1256,8 @@ Relocates the entity blindly within a radius.
 | `range` | `LevelBasedValue` | Yes | - | Maximum coordinate distance evaluated for teleportation placement. |
 | `entity_filter` | `ContextPredicate`| No | - | Evaluates the target entity against loot context parameters. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<RandomTeleportEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         LevelBasedValue.CODEC.fieldOf(RANGE).forGetter(RandomTeleportEffect::range),
@@ -1048,7 +1265,10 @@ public static final MapCodec<RandomTeleportEffect> CODEC = RecordCodecBuilder.ma
 ).apply(instance, RandomTeleportEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:random_teleport",
@@ -1057,6 +1277,8 @@ Template:
 }
 ```
 
+</details>
+
 ### `reset_lifetime`
 Resets item/experience despawn timers.
 
@@ -1064,20 +1286,26 @@ Resets item/experience despawn timers.
 | :--- | :--- | :--- | :--- | :--- |
 | `entity_filter` | `ContextPredicate`| No | - | Evaluates the target entity against loot context parameters. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<ResetLifetimeEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         ContextAwarePredicate.CODEC.optionalFieldOf("entity_filter").forGetter(ResetLifetimeEffect::entityFilter)
 ).apply(instance, ResetLifetimeEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:reset_lifetime",
   "entity_filter": {}
 }
 ```
+
+</details>
 
 ### `summon_entity`
 Spawns a secondary entity at the target's coordinates.
@@ -1088,7 +1316,8 @@ Spawns a secondary entity at the target's coordinates.
 | `count` | `LevelBasedValue` | No | `1.0` | Total quantity of entities generated. |
 | `entity_filter` | `ContextPredicate`| No | - | Evaluates the target entity against loot context parameters. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<SummonEntityEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         BuiltInRegistries.ENTITY_TYPE.byNameCodec().fieldOf(ENTITY_TYPE).forGetter(SummonEntityEffect::entityType),
@@ -1097,7 +1326,10 @@ public static final MapCodec<SummonEntityEffect> CODEC = RecordCodecBuilder.mapC
 ).apply(instance, SummonEntityEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:summon_entity",
@@ -1106,6 +1338,8 @@ Template:
   "entity_filter": {}
 }
 ```
+
+</details>
 
 ### `summon_lingering_potion`
 Spawns an area effect cloud at the entity.
@@ -1116,7 +1350,8 @@ Spawns an area effect cloud at the entity.
 | `cloud_radius` | `LevelBasedValue` | Yes | - | Expanding bounds radius of the generated area effect cloud. |
 | `entity_filter` | `ContextPredicate`| No | - | Evaluates the target entity against loot context parameters. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<SummonLingeringPotionEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         PotionPayload.CODEC.listOf().fieldOf(POTION_EFFECTS).forGetter(SummonLingeringPotionEffect::potionEffects),
@@ -1125,7 +1360,10 @@ public static final MapCodec<SummonLingeringPotionEffect> CODEC = RecordCodecBui
 ).apply(instance, SummonLingeringPotionEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:summon_lingering_potion",
@@ -1134,6 +1372,8 @@ Template:
   "entity_filter": {}
 }
 ```
+
+</details>
 
 ### `burst_entity`
 Emits visual particles from the entity center.
@@ -1144,7 +1384,8 @@ Emits visual particles from the entity center.
 | `count` | `LevelBasedValue` | Yes | - | The quantity of particles spawned per burst. |
 | `speed` | `LevelBasedValue` | Yes | - | The velocity multiplier applied to the spawned particles. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<BurstEntityVisualEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         ParticleTypes.CODEC.fieldOf(PARTICLE).forGetter(BurstEntityVisualEffect::particle),
@@ -1153,7 +1394,10 @@ public static final MapCodec<BurstEntityVisualEffect> CODEC = RecordCodecBuilder
 ).apply(instance, BurstEntityVisualEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:burst_entity",
@@ -1162,6 +1406,8 @@ Template:
   "speed": 0.1
 }
 ```
+
+</details>
 
 ### `play_sound_entity`
 Triggers an audio event tracked to the entity.
@@ -1173,7 +1419,8 @@ Triggers an audio event tracked to the entity.
 | `volume` | `LevelBasedValue` | No | `1.0` | The amplitude multiplier of the played sound. |
 | `pitch` | `LevelBasedValue` | No | `1.0` | The pitch modification applied to the audio event. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<PlaySoundEntityEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         BuiltInRegistries.SOUND_EVENT.holderByNameCodec().fieldOf(SOUND).forGetter(PlaySoundEntityEffect::sound),
@@ -1183,7 +1430,10 @@ public static final MapCodec<PlaySoundEntityEffect> CODEC = RecordCodecBuilder.m
 ).apply(instance, PlaySoundEntityEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:play_sound_entity",
@@ -1193,6 +1443,8 @@ Template:
   "pitch": 1.0
 }
 ```
+
+</details>
 
 ---
 
@@ -1211,7 +1463,8 @@ Computes and spawns an explosion payload at the target.
 | `distribution` | [`ProbabilityDistribution`](#probabilitydistribution)| No | - | Defines randomized spatial sampling bounds. Falls back to uniform distribution if omitted. |
 | `entity_filter` | `ContextPredicate`| No | - | Evaluates the target entity against loot context parameters. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<ExplodeEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         ExplosionDefinition.CODEC.fieldOf(EXPLOSION).forGetter(ExplodeEffect::explosion),
@@ -1224,7 +1477,10 @@ public static final MapCodec<ExplodeEffect> CODEC = RecordCodecBuilder.mapCodec(
 ).apply(instance, ExplodeEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:explode",
@@ -1238,6 +1494,8 @@ Template:
 }
 ```
 
+</details>
+
 ### `lightning_strike`
 Spawns a lightning bolt at the targeted location.
 
@@ -1250,7 +1508,8 @@ Spawns a lightning bolt at the targeted location.
 | `distribution` | [`ProbabilityDistribution`](#probabilitydistribution)| No | - | Defines randomized spatial sampling bounds. Falls back to uniform distribution if omitted. |
 | `entity_filter` | `ContextPredicate`| No | - | Evaluates the target entity against loot context parameters. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<LightningStrikeEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         LevelBasedValue.CODEC.optionalFieldOf(COUNT, LevelBasedValue.constant(1.0F)).forGetter(LightningStrikeEffect::count),
@@ -1262,7 +1521,10 @@ public static final MapCodec<LightningStrikeEffect> CODEC = RecordCodecBuilder.m
 ).apply(instance, LightningStrikeEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:lightning_strike",
@@ -1275,6 +1537,8 @@ Template:
 }
 ```
 
+</details>
+
 ### `surface_hazard`
 Spawns a hazard tracking the highest block surface near the target.
 
@@ -1286,7 +1550,8 @@ Spawns a hazard tracking the highest block surface near the target.
 | `distribution` | [`ProbabilityDistribution`](#probabilitydistribution)| No | - | Defines randomized spatial sampling bounds. Falls back to uniform distribution if omitted. |
 | `entity_filter` | `ContextPredicate`| No | - | Evaluates the target entity against loot context parameters. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<SurfaceHazardEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         BuiltInRegistries.ENTITY_TYPE.byNameCodec().fieldOf(ENTITY_TYPE).forGetter(SurfaceHazardEffect::entityType),
@@ -1297,7 +1562,10 @@ public static final MapCodec<SurfaceHazardEffect> CODEC = RecordCodecBuilder.map
 ).apply(instance, SurfaceHazardEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:surface_hazard",
@@ -1309,6 +1577,8 @@ Template:
 }
 ```
 
+</details>
+
 ### `play_sound_volume`
 Triggers a global audio event at the volume epicenter.
 
@@ -1319,7 +1589,8 @@ Triggers a global audio event at the volume epicenter.
 | `volume` | `LevelBasedValue` | No | `1.0` | The amplitude multiplier of the played sound. |
 | `pitch` | `LevelBasedValue` | No | `1.0` | The pitch modification applied to the audio event. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<PlaySoundVolumeEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         BuiltInRegistries.SOUND_EVENT.holderByNameCodec().fieldOf(SOUND).forGetter(PlaySoundVolumeEffect::sound),
@@ -1329,7 +1600,10 @@ public static final MapCodec<PlaySoundVolumeEffect> CODEC = RecordCodecBuilder.m
 ).apply(instance, PlaySoundVolumeEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:play_sound_volume",
@@ -1339,6 +1613,8 @@ Template:
   "pitch": 1.0
 }
 ```
+
+</details>
 
 ---
 
@@ -1354,7 +1630,8 @@ Spawns randomly distributed particles within the volume boundaries.
 | `speed` | `LevelBasedValue` | Yes | - | The scalar applied against random velocity axes per particle. |
 | `distribution` | [`ProbabilityDistribution`](#probabilitydistribution)| Yes | - | Configures sampling coordinates utilized by the particle generator. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<AmbientFieldVisualEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         ParticleTypes.CODEC.fieldOf(PARTICLE).forGetter(AmbientFieldVisualEffect::particle),
@@ -1364,7 +1641,10 @@ public static final MapCodec<AmbientFieldVisualEffect> CODEC = RecordCodecBuilde
 ).apply(instance, AmbientFieldVisualEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:ambient_field",
@@ -1375,18 +1655,21 @@ Template:
 }
 ```
 
+</details>
+
 ### `vector_field`
 Spawns particles traversing along explicit topological axes.
 
 | Property | Type                                                  | Required | Default | Description |
-| :--- |:------------------------------------------------------| :--- | :--- | :--- |
+| :--- | :--- | :--- | :--- | :--- |
 | `particle` | `ParticleOptions`                                     | Yes | - | The visual particle type to spawn. |
 | `count` | `LevelBasedValue`                                     | Yes | - | The quantity of particles spawned. |
 | `speed` | `LevelBasedValue`                                     | Yes | - | The magnitude applied to the resolved vector driving the particle. |
 | `axis` | [`FieldAxis`](#fieldaxis)                             | No | - | Explicit geometry aligning the particle movement. Falls back to field axes if absent. |
 | `distribution` | [`ProbabilityDistribution`](#probabilitydistribution) | Yes | - | Configures sampling coordinates utilized by the particle generator. |
 
-Codec:
+<details><summary><b>Codec</b></summary>
+
 ```java
 public static final MapCodec<VectorFieldVisualEffect> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
         ParticleTypes.CODEC.fieldOf(PARTICLE).forGetter(VectorFieldVisualEffect::particle),
@@ -1397,7 +1680,10 @@ public static final MapCodec<VectorFieldVisualEffect> CODEC = RecordCodecBuilder
 ).apply(instance, VectorFieldVisualEffect::new));
 ```
 
-Template:
+</details>
+
+<details><summary><b>Template</b></summary>
+
 ```json
 {
   "type": "enchantment_core:vector_field",
@@ -1408,3 +1694,5 @@ Template:
   "distribution": {}
 }
 ```
+
+</details>
