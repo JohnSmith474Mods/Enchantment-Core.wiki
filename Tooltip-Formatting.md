@@ -11,13 +11,14 @@ import johnsmith.enchantmentcore.api.tooltip.EnchantmentTooltipFormatter;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.ItemStack;
 import java.util.List;
 import java.util.Optional;
 
 public class MyCustomFormatter implements EnchantmentTooltipFormatter {
     
     @Override
-    public Optional<List<Component>> format(Holder<Enchantment> enchantment, int level) {
+    public Optional<List<Component>> format(Holder<Enchantment> enchantment, int level, ItemStack stack) {
         // Return Optional.empty() if this formatter should ignore the current enchantment.
         if (!enchantment.is(MyModTags.REQUIRES_CUSTOM_TOOLTIP)) {
             return Optional.empty();
@@ -52,7 +53,7 @@ import johnsmith.enchantmentcore.api.tooltip.TooltipFormatterRegistry;
 
 public class MyMod {
     public static void init() {
-        TooltipFormatterRegistry.register(new MyCustomFormatter());
+        TooltipFormatterRegistry.registerFormatter(new MyCustomFormatter());
     }
 }
 ```
