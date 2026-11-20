@@ -46,7 +46,7 @@ Instead of calling the standard `Registry.register` directly, create a static he
 ```java
 import com.mojang.serialization.MapCodec;
 import johnsmith.enchantmentcore.api.registry.LevelBasedKeyProvider;
-import johnsmith.enchantmentcore.registry.DataTransformerRegistry;
+import johnsmith.enchantmentcore.api.registry.DataTransformerRegistry;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
