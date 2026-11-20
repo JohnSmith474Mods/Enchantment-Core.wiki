@@ -41,6 +41,10 @@ The debug renderer provides extensive color customization to help differentiate 
 * `vector_stem_color` (ARGB): The color of the directional vector stems (e.g., impulse paths).
 * `vector_tip_color` (ARGB): The color of the directional vector arrowheads.
 
+### Debug Tooltip Formatter
+The `debug -> tooltip` group provides a diagnostic tooltip formatter (`DebugTooltipFormatter`) for testing the [`TooltipFormatterRegistry`](tooltip-formatting) pipeline:
+* `enable_debug_tooltip_formatter` (Boolean, Default: `false`): Enables a highest-priority diagnostic formatter that prepends, mutates, and appends debug lines to enchantment tooltips, displaying the hosting `ItemStack` context. Requires `general -> tooltip -> formatting` to be `true`.
+
 ---
 
 ## The Orphanage
