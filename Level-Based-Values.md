@@ -4,8 +4,8 @@ Registers custom mathematical formula codecs into the vanilla `LevelBasedValue` 
 
 | Method | Description |
 | :--- | :--- |
-| `initialize()` | Injects all custom mathematical codecs into the built-in `LevelBasedValue` registry (`BuiltInRegistries.ENCHANTMENT_LEVEL_BASED_VALUE_TYPE`). |
-| `register(String, MapCodec)` | Maps a specific map codec implementation to the `LevelBasedValue` registry under the mod's namespace. |
+| `initialize()` | Triggers static initialization of all custom `LevelBasedValue` codec definitions in memory (`johnsmith.enchantmentcore.api.registry.EnchantmentValueRegistry`). |
+| `getValues()` | Returns an unmodifiable map of all custom `LevelBasedValue` codecs keyed by registry path for loader-specific platform registrars to bind into `BuiltInRegistries.ENCHANTMENT_LEVEL_BASED_VALUE_TYPE`. |
 
 ## Common Objects
 
@@ -196,7 +196,7 @@ Calculates the negative additive inverse of the value returned by an inner value
 
 ```java
 public static final MapCodec<NegateValue> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-        LevelBasedValue.CODEC.fieldOf("value").forGetter(NegateValue::input)
+        LevelBasedValue.CODEC.fieldOf("value").forGetter(NegateValue::value)
 ).apply(instance, NegateValue::new));
 ```
 
@@ -208,6 +208,44 @@ public static final MapCodec<NegateValue> CODEC = RecordCodecBuilder.mapCodec(in
 {
   "type": "enchantment_core:negative",
   "value": 5.0
+}
+```
+
+</details>
+
+### `pointer`
+
+A transparent proxy `LevelBasedValue` (`PointerValue`) that tags and exposes an inner mathematical curve for dynamic enchantment tooltip interpolation. During `calculate(int level)`, it delegates directly to `value`.
+
+At data-load time, `EnchantmentCodecMixin` automatically scans the enchantment's `effects` tree for `enchantment_core:pointer` nodes and binds each `id -> value` into [`enchantment_core:description_args`](effect-components#description_args) for O(1) runtime lookup by [`DynamicDescriptionParser`](dynamic-descriptions) and [`DynamicDescriptionFormatter`](dynamic-descriptions). Both `ValueImporterRegistry` and `ValueExporterRegistry` natively recurse into `value` while preserving the `pointer` wrapper and its `id`.
+
+| Property | Type | Required | Default | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `id` | `String` | Yes | - | Unique string key used to reference this value in localization strings (`<val:id>` or `<array:id>`). |
+| `value` | `LevelBasedValue` | Yes | - | The underlying `LevelBasedValue` delegated to during gameplay calculations and tooltip rendering. |
+
+<details><summary><b>Codec</b></summary>
+
+```java
+public static final MapCodec<PointerValue> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
+        Codec.STRING.fieldOf("id").forGetter(PointerValue::id),
+        LevelBasedValue.CODEC.fieldOf("value").forGetter(PointerValue::value)
+).apply(instance, PointerValue::new));
+```
+
+</details>
+
+<details><summary><b>Template</b></summary>
+
+```json
+{
+  "type": "enchantment_core:pointer",
+  "id": "burn_time",
+  "value": {
+    "type": "minecraft:linear",
+    "base": 4.0,
+    "per_level_above_first": 2.0
+  }
 }
 ```
 
