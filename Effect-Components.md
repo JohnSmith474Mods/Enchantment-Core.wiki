@@ -889,3 +889,79 @@ public static final Codec<StreakEffect> CODEC = RecordCodecBuilder.create(instan
 ```
 
 </details>
+
+---
+
+## Standalone & Utility Effect Components
+
+*Note: Unlike the conditional components above, the following components are registered directly on the enchantment's `effects` object without a `List<ConditionalEffect<T>>` wrapper.*
+
+### `powder_snow_walkable`
+
+Marker enchantment effect component allowing any `LivingEntity` wearing or holding an item with this enchantment (checked across all equipment slots via `PowderSnowBlockMixin`) to walk on powder snow without sinking, matching the behavior of leather boots.
+
+| Property | Type | Required | Default | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| *(None — Marker Component)* | `Unit` | Yes | `{}` | Presence of this empty unit object enables powder snow walking. |
+
+<details><summary><b>Codec</b></summary>
+
+```java
+public static final DataComponentType<Unit> POWDER_SNOW_WALKABLE = registerEffectComponent(
+        "powder_snow_walkable",
+        builder -> builder.persistent(Unit.CODEC)
+);
+```
+
+</details>
+
+<details><summary><b>Template</b></summary>
+
+```json
+{
+  "effects": {
+    "enchantment_core:powder_snow_walkable": {}
+  }
+}
+```
+
+</details>
+
+### `description_args`
+
+Stores a lookup map (`Map<String, LevelBasedValue>`) of named mathematical curves exposed for dynamic tooltip interpolation by [`DynamicDescriptionParser`](dynamic-descriptions) and [`DynamicDescriptionFormatter`](dynamic-descriptions).
+
+*Note: You generally do not need to author this component by hand. At load time, `EnchantmentCodecMixin` automatically scans the enchantment's `effects` tree for [`enchantment_core:pointer`](level-based-values#pointer) wrappers and injects them into `enchantment_core:description_args` (merging with any manually declared entries). During `/enchantment_core import` and `/enchantment_core export`, `DataTransformerRegistry` automatically strips this component so exported datapacks stay clean.*
+
+| Property | Type | Required | Default | Description |
+| :--- | :--- | :--- | :--- | :--- |
+| `<key>` | `LevelBasedValue` | No | `{}` | Arbitrary map entries associating a string pointer ID (referenced as `<val:key>` or `<array:key>`) with its `LevelBasedValue` curve. |
+
+<details><summary><b>Codec</b></summary>
+
+```java
+public static final DataComponentType<Map<String, LevelBasedValue>> DESCRIPTION_ARGS = registerEffectComponent(
+        "description_args",
+        builder -> builder.persistent(Codec.unboundedMap(Codec.STRING, LevelBasedValue.CODEC))
+);
+```
+
+</details>
+
+<details><summary><b>Template</b></summary>
+
+```json
+{
+  "effects": {
+    "enchantment_core:description_args": {
+      "burn_time": {
+        "type": "minecraft:linear",
+        "base": 4.0,
+        "per_level_above_first": 2.0
+      }
+    }
+  }
+}
+```
+
+</details>
