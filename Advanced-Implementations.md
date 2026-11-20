@@ -11,5 +11,8 @@ If standard linear curves or polynomial math fall short, you can inject your own
 ### [Custom Anchor Rendering](custom-anchor-rendering)
 The `SpellFieldAnchorEntity` is invisible by default, and its standard visual configuration only supports 2D sprites. Learn how to utilize the `AnchorRendererRegistry`'s delegation pipeline to bypass default rendering entirely, allowing you to attach complex 3D geometry (like spinning crystals) or bespoke shaders to your localized spell fields.
 
+### [Dynamic Descriptions](dynamic-descriptions)
+Hardcoding numerical stats into localization files breaks whenever enchantments are rebalanced via datapacks or runtime configs. Learn how to tag mathematical curves with `enchantment_core:pointer`, rely on automatic load-time wiring into `enchantment_core:description_args`, and evaluate live values with `DynamicDescriptionParser` and `DynamicDescriptionFormatter` (including nested `ValueModifier`s and rich `StyleModifier`s).
+
 ### [Tooltip Formatting](tooltip-formatting)
 Vanilla Minecraft rigidly enforces how enchantment tooltips are displayed (`Name + Roman Numeral Level`). If you are building an RPG-styled progression system or a heavy magic overhaul, this default formatting often falls short. Learn how to use the `TooltipFormatterRegistry` to intercept, rewrite, and beautifully format enchantment tooltips to support custom lore and dynamic descriptions.
