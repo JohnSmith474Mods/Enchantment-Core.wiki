@@ -9,6 +9,6 @@ Learn about the built-in resource packs (datapacks) that ship with Enchantment C
 
 ### [Player Config](player-config)
 Enchantment Core utilizes `Config Overhauled` to provide a robust, in-game configuration menu. This section breaks down the various settings available to you, allowing you to tweak global mechanics and client-side visuals.
-*   **[General](player-config#general):** Adjust server-side rules, such as maximum protection limits, base enchantability for items, and explosion behaviors.
+*   **[General](player-config#general):** Adjust global rules, such as maximum protection limits, explosion behaviors, spell field block blacklists, and tooltip formatting toggles.
 *   **[Enchantment](player-config#enchantment):** The dynamic hub where you can tweak the max levels, rarity weights, anvil costs, and supported items for any configured enchantment (including vanilla enchantments if the built-in datapack is active).
-*   **[Client](player-config#client):** Customize your local visual experience, including tooltip formatting and chat alert colors.
+*   **[Client](player-config#client):** Customize your local accessibility settings, including Orphanage chat alert colors.
