@@ -35,14 +35,19 @@ public class MyCustomFormatter implements EnchantmentTooltipFormatter {
     public int getPriority() {
         return 100; // Higher values execute before lower values
     }
+
+    @Override
+    public boolean isEnabled() {
+        return true; // Optional: override to dynamically toggle this formatter (defaults to true)
+    }
 }
 ```
 
 ### Priority and Execution
 
-The `TooltipFormatterRegistry` maintains a prioritized list of all registered formatters. When the client generates an item's tooltip, it iterates through this list descending by priority.
+The `TooltipFormatterRegistry` maintains a prioritized list of all registered formatters. When the client generates an item's tooltip (and `general -> tooltip -> formatting` is enabled in config), it iterates through all enabled formatters descending by priority.
 
-The **first** formatter to return a populated `Optional<List<Component>>` successfully claims the tooltip, and subsequent formatters are skipped. If all formatters return `Optional.empty()`, the system falls back to the standard vanilla rendering string.
+The **first** enabled formatter to return a populated `Optional<List<Component>>` successfully claims the tooltip, and subsequent formatters are skipped. If all formatters return `Optional.empty()`, the system falls back to `Enchantment.getFullname(enchantment, level)`.
 
 ## Registration
 
@@ -60,7 +65,12 @@ public class MyMod {
 
 ## Utility Classes
 
-`EnchantmentCore` provides two utility classes specifically designed to assist with building complex lore descriptions in your tooltips.
+`EnchantmentCore` provides dedicated utility classes designed to assist with building dynamic, styled lore descriptions in your tooltips.
+
+### `DynamicDescriptionParser` & `DynamicDescriptionFormatter`
+Interpolate live `LevelBasedValue` curves tagged with `enchantment_core:pointer` directly into localized description strings using `<val:key>` and `<array:key>` placeholders, then evaluate nested mathematical `ValueModifier`s and rich text `StyleModifier`s—including style-preserving line wrapping via `DynamicDescriptionFormatter.wrapRich(...)`.
+
+*For full tag syntax, built-in modifiers, custom modifier registration, and an end-to-end `EnchantmentTooltipFormatter` example, see the [Dynamic Descriptions](dynamic-descriptions) guide.*
 
 ### `TooltipLineWrapper`
 Automatically splits long `Component` strings into multiple lines based on a strict character limit, preserving chat styling and optional indentation depths.
