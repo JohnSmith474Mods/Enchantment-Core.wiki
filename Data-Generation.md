@@ -203,9 +203,9 @@ This guarantees registry tags and items are evaluated only when the `BootstrapCo
 ```java
 package com.example.mod.datagen.enchantment;
 
-import johnsmith.enchantmentcore.enchantment.effect.ExplosionDefinition;
-import johnsmith.enchantmentcore.enchantment.effect.ExplosionEffect;
-import johnsmith.enchantmentcore.enchantment.value.PolynomialValue;
+import johnsmith.enchantmentcore.api.enchantment.effect.ExplosionDefinition;
+import johnsmith.enchantmentcore.api.enchantment.effect.ExplosionEffect;
+import johnsmith.enchantmentcore.api.enchantment.value.PolynomialValue;
 
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
@@ -273,7 +273,7 @@ Now, your central bootstrap class remains incredibly clean. You simply mass-regi
 ```java
 package com.example.mod.datagen;
 
-import johnsmith.enchantmentcore.datagen.enchantment.ExplosiveStrike;
+import com.example.mod.datagen.enchantment.ExplosiveStrike;
 
 import net.minecraft.data.worldgen.BootstrapContext;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -312,4 +312,4 @@ To make your enchantments configurable, you will use Enchantment Core's in-game 
 3.  **Update Your Workspace:** The command automatically maps your enchantments through the `DataTransformerRegistry`, injects the `{ "config": {...}, "fallback": ... }` JSON structures, and places the modified files in `enchantment_core/import/<source_namespace>/enchantment/` inside your run directory.
 4.  **Overwrite:** Move those modified JSON files directly into your `common/src/main/generated/data/<source_namespace>/enchantment/` directory, overwriting the static files.
 
-Your datapack is now perfectly formatted and fully bound to runtime configurations! Refer to the `Config Overhauled` [wiki](https://github.com/JohnSmith474Mods/Config-Overhauled/wiki/Graphical-Interface-and-Localization#localization-data-export) to generate translation keys for the configurable enchantments.
+Your datapack is now perfectly formatted and fully bound to runtime configurations! Refer to the `Config Overhauled` [wiki](https://github.com/JohnSmith474Mods/Config-Overhauled/wiki/Graphical-Interface-and-Localization#localization-data-export) to generate translation keys for the configurable enchantments. If your enchantments use [`PointerValue`](level-based-values#pointer) markers for [Dynamic Descriptions](dynamic-descriptions), you can also run `/enchantment_core generate_description_keys <target_namespace>` to scaffold a starter `description_keys.json` localization file.
