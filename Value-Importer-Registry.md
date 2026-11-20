@@ -11,7 +11,7 @@ The most reliable way to register an importer is by using `ValueImporterRegistry
 Assume you have a `SineWaveValue` (static) and a `ConfigurableSineWaveValue` (dynamic).
 
 ```java
-import johnsmith.enchantmentcore.registry.ValueImporterRegistry;
+import johnsmith.enchantmentcore.api.registry.ValueImporterRegistry;
 import johnsmith.enchantmentcore.api.config.ConfigReference;
 import johnsmith.configoverhauled.api.data.ConfigDescription;
 import java.util.Optional;
@@ -39,3 +39,5 @@ public class MyModImporters {
 ```
 
 Whenever the `import` command encounters a `"type": "my_mod:sine_wave"` JSON block, it will automatically execute your lambda, converting it to `"type": "my_mod:configurable_sine_wave"` and pointing its properties to your mod's config menu.
+
+*Note: Built-in wrapper codecs such as [`enchantment_core:pointer`](level-based-values#pointer) are handled recursively—their inner `value` is automatically imported while preserving the outer pointer `id` for [Dynamic Descriptions](dynamic-descriptions).*
