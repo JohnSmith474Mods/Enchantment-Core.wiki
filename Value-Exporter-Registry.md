@@ -9,7 +9,7 @@ Like the importer, you utilize `ValueExporterRegistry.bindCodecs()` to bridge th
 ### Example: Flattening a Custom Configurable Curve
 
 ```java
-import johnsmith.enchantmentcore.registry.ValueExporterRegistry;
+import johnsmith.enchantmentcore.api.registry.ValueExporterRegistry;
 
 public class MyModExporters {
     public static void init() {
@@ -29,3 +29,5 @@ public class MyModExporters {
 ```
 
 When the `export` command runs, any `"type": "my_mod:configurable_sine_wave"` blocks will be cleanly reverted to `"type": "my_mod:sine_wave"` using the fallback defaults defined within the config wrappers.
+
+*Note: Built-in wrapper codecs such as [`enchantment_core:pointer`](level-based-values#pointer) are handled recursively—their inner `value` is flattened back to its static form while preserving the pointer `id`.*
