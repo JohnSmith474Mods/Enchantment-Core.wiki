@@ -137,9 +137,17 @@ Template:
 
 ---
 
+## Auto-Wiring Description Pointers
+
+In addition to dynamic configuration wrappers, `EnchantmentCodecMixin` performs a pre-decoding **auto-wiring pass** across every enchantment's `effects` JSON tree. Whenever it encounters a [`PointerValue`](level-based-values#pointer) (`"type": "enchantment_core:pointer"`), it extracts its `id` and inner `value` and automatically binds them into `effects["enchantment_core:description_args"]`.
+
+This enables O(1) runtime lookup of evaluated enchantment curves inside tooltip descriptions without duplicating formulas in JSON. See the [Dynamic Descriptions](dynamic-descriptions) guide for full usage details.
+
+---
+
 ## Datapack Utility Commands
 
-Enchantment Core provides in-game server commands (requiring permission level 2+) to automatically mass-convert enchantment JSON files, significantly speeding up datapack creation.
+Enchantment Core provides in-game server commands (requiring permission level 2+) to automatically mass-convert enchantment JSON files and scaffold description localizations, significantly speeding up datapack creation.
 
 ### Import Command
 
@@ -161,3 +169,13 @@ Strips all dynamic configuration wrappers from enchantments within a specific na
 
 *   **`source_namespace`**: The registry namespace of the enchantments you want to strip wrappers from.
 *   **Output:** Generates static vanilla JSON files in your server/client directory at: `enchantment_core/export/<source_namespace>/enchantment/`
+
+### Generate Description Keys Command
+
+Scans all loaded enchantments within a namespace for populated `enchantment_core:description_args` entries (including any curves auto-wired from `enchantment_core:pointer` wrappers) and exports a starter localization template mapping each enchantment's description key to its available `<val:key>` placeholders.
+
+**Syntax:**
+`/enchantment_core generate_description_keys <target_namespace>`
+
+*   **`target_namespace`**: The registry namespace of the enchantments to scan (e.g., `minecraft`, `my_mod`).
+*   **Output:** Generates `enchantment_core/export/<target_namespace>/description_keys.json` containing `"enchantment.<namespace>.<path>.desc"` entries populated with space-separated `<val:key>` tokens.
