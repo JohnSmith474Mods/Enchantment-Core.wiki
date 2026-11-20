@@ -1,6 +1,8 @@
-The `DataTransformerRegistry` is the centralized engine that manages the bidirectional transformation of enchantment JSON data. When you run the `/enchantment_core import` or `export` commands, this registry dictates which JSON properties are dynamically wrapped and which are ignored.
+The `DataTransformerRegistry` (`johnsmith.enchantmentcore.api.registry.DataTransformerRegistry`) is the centralized engine that manages the bidirectional transformation of enchantment JSON data. When you run the `/enchantment_core import` or `export` commands, this registry dictates which JSON properties are dynamically wrapped and which are ignored.
 
 If your mod introduces custom enchantment effects containing `LevelBasedValue` parameters, those JSON keys **must** be registered here so the import command knows to wrap them.
+
+*Note: During both `import` and `export`, the built-in `EffectsTransformer` automatically strips any root `enchantment_core:description_args` block from `effects`, since `EnchantmentCodecMixin` dynamically re-wires it from [`enchantment_core:pointer`](level-based-values#pointer) markers at load time.*
 
 ## Best Practices for Property Registration
 
