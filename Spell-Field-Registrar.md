@@ -13,8 +13,8 @@ If you write a custom `SpellFieldBlockEffect` (or Entity/Volume/Visual effect), 
 If your effect provides a `LevelBasedKeyProvider` interface, the registrar automatically pushes your properties to the transformer.
 
 ```java
-import johnsmith.enchantmentcore.registry.SpellFieldRegistrar;
-import johnsmith.enchantmentcore.registry.EnchantmentCoreRegistries;
+import johnsmith.enchantmentcore.api.registry.SpellFieldRegistrar;
+import johnsmith.enchantmentcore.api.registry.EnchantmentCoreRegistries;
 import net.minecraft.core.Registry;
 
 public class MySpellFieldAddons {
@@ -28,7 +28,7 @@ public class MySpellFieldAddons {
     }
 }
 ```
-*(Note: Because the Spell Field API uses its own custom registries wrapped by EnchantmentCore, you map them using the suppliers found in `EnchantmentCoreRegistries`.)*
+*(Note: Because the Spell Field API uses its own custom registries wrapped by EnchantmentCore, you map them using the suppliers found in `EnchantmentCoreRegistries`. Its polymorphic dispatch codec getters—such as `getDistanceScalingFunctionCodec()`, `getSpellFieldShapeCodec()`, and typed effect codec getters—are wrapped with `Codec.lazyInitialized(...)`, so they are safe to reference during early loader lifecycle events before custom registries are populated.)*
 
 ### Registering Shapes and Functions
 
