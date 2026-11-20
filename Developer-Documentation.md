@@ -23,4 +23,5 @@ Learn how to decouple your spell fields from instant, single-tick execution. Thi
 ### [Advanced Implementations](advanced-implementations)
 Dive into the developer-facing Java registries designed for deep client-side customization.
 *   **[Custom Anchor Rendering](custom-anchor-rendering):** Learn the delegation pipeline used to bypass default 2D sprites and attach complex 3D geometry or custom shaders to your spell field anchors.
+*   **[Dynamic Descriptions](dynamic-descriptions):** Tag `LevelBasedValue` curves with `enchantment_core:pointer` to auto-wire live mathematical values, unit conversions, and rich text styles directly into enchantment translation strings.
 *   **[Tooltip Formatting](tooltip-formatting):** Bypass rigid vanilla tooltip limitations. Use the `TooltipFormatterRegistry` to intercept, rewrite, and format enchantment tooltips to support custom lore and RPG-style progression visuals.
