@@ -29,6 +29,7 @@
     * [Custom Anchor Rendering](custom-anchor-rendering)
     * [Custom Effect Component Integration](custom-effect-component-integration)
     * [Custom Value Integration](custom-value-integration)
+    * [Dynamic Descriptions](dynamic-descriptions)
     * [Tooltip Formatting](tooltip-formatting)
   * [Registries & API Integration](Registries-&-API-Integration)
     * [Data Transformer Registry](data-transformer-registry)
